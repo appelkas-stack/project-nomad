@@ -3,7 +3,6 @@ import { useCurrentFrame } from 'remotion';
 
 export const GrainOverlay: React.FC<{ opacity?: number }> = ({ opacity = 0.18 }) => {
   const frame = useCurrentFrame();
-  // Shift grain seed each frame so it animates
   const seed = frame % 60;
 
   return (
@@ -20,13 +19,7 @@ export const GrainOverlay: React.FC<{ opacity?: number }> = ({ opacity = 0.18 })
       xmlns="http://www.w3.org/2000/svg"
     >
       <filter id={`grain-${seed}`}>
-        <feTurbulence
-          type="fractalNoise"
-          baseFrequency="0.72"
-          numOctaves="4"
-          seed={seed}
-          stitchTiles="stitch"
-        />
+        <feTurbulence type="fractalNoise" baseFrequency="0.72" numOctaves="4" seed={seed} stitchTiles="stitch" />
         <feColorMatrix type="saturate" values="0" />
         <feBlend in="SourceGraphic" mode="multiply" />
       </filter>

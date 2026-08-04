@@ -71,18 +71,17 @@ export const ScreenText: React.FC<ScreenTextProps> = ({
   );
 };
 
-export const TitleCard: React.FC<{
-  fadeInStart: number;
-  fadeInEnd: number;
-}> = ({ fadeInStart, fadeInEnd }) => {
+export const TitleCard: React.FC<{ fadeInStart: number; fadeInEnd: number }> = ({
+  fadeInStart,
+  fadeInEnd,
+}) => {
   const frame = useCurrentFrame();
 
   const opacity = interpolate(frame, [fadeInStart, fadeInEnd], [0, 1], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
-
-  const lineScale = interpolate(frame, [fadeInStart, fadeInEnd], [0.96, 1], {
+  const scale = interpolate(frame, [fadeInStart, fadeInEnd], [0.96, 1], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
@@ -97,24 +96,15 @@ export const TitleCard: React.FC<{
         justifyContent: 'center',
         flexDirection: 'column',
         opacity,
-        transform: `scale(${lineScale})`,
+        transform: `scale(${scale})`,
       }}
     >
-      <div
-        style={{
-          width: 120,
-          height: 1,
-          background: PALETTE.dustWhite,
-          opacity: 0.5,
-          marginBottom: 28,
-        }}
-      />
+      <div style={{ width: 120, height: 1, background: PALETTE.dustWhite, opacity: 0.5, marginBottom: 28 }} />
       <span
         style={{
           fontFamily: '"Georgia", "Times New Roman", serif',
           fontSize: 72,
           fontWeight: 700,
-          fontStyle: 'normal',
           color: PALETTE.dustWhite,
           letterSpacing: 18,
           textTransform: 'uppercase',
@@ -124,15 +114,7 @@ export const TitleCard: React.FC<{
       >
         DIE STIL WAGTER
       </span>
-      <div
-        style={{
-          width: 120,
-          height: 1,
-          background: PALETTE.dustWhite,
-          opacity: 0.5,
-          marginTop: 28,
-        }}
-      />
+      <div style={{ width: 120, height: 1, background: PALETTE.dustWhite, opacity: 0.5, marginTop: 28 }} />
     </div>
   );
 };

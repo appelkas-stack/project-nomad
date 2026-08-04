@@ -3,24 +3,28 @@
   "version": "1.30.3",
   "description": "\"",
   "main": "index.js",
-  "remotion": {
-    "entryPoint": "./src/index.ts"
-  },
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "studio": "npx remotion studio src/index.ts",
-    "render": "npx remotion render src/index.ts StilWagter out/stil-wagter.mp4",
-    "render:still": "npx remotion still src/index.ts StilWagter out/preview.png"
+    "audio": "node scripts/generate-audio.mjs",
+    "studio": "npm run audio && npx remotion studio src/index.ts",
+    "render": "npm run audio && npx remotion render src/index.ts StilWagter out/stil-wagter.mp4",
+    "render:narrated": "npm run audio && npx remotion render src/index.ts StilWagter-Narrated out/stil-wagter-narrated.mp4",
+    "typecheck": "tsc --noEmit"
   },
   "author": "Crosstalk Solutions, LLC",
   "license": "ISC",
   "dependencies": {
     "@remotion/cli": "^4.0.446",
-    "@types/react": "^19.2.14",
-    "@types/react-dom": "^19.2.3",
-    "react": "^19.2.4",
-    "react-dom": "^19.2.4",
-    "remotion": "^4.0.446",
-    "typescript": "^6.0.2"
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.4",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "remotion": "^4.0.446"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  },
+  "remotion": {
+    "entryPoint": "./src/index.ts"
   }
 }

@@ -1,19 +1,28 @@
+// Bosveld palette. Values are tuned for silhouette-against-sky composition:
+// the sky carries the light, the land and everything on it goes dark.
 export const PALETTE = {
-  nearBlack: '#0A0806',
-  rawUmber: '#3C2008',
-  burntSienna: '#7A3B10',
-  ochre: '#B8902A',
-  deadGrass: '#C4A84E',
-  coldShadow: '#2A3A4C',
-  moonSilver: '#C0CCD4',
-  paleSky: '#7A8E9E',
-  dustWhite: '#E8DCC8',
-  smokeBrown: '#5C4030',
-  darkWater: '#0E1820',
-  goldHorizon: '#C87820',
-};
+  // Darks — land, trees, figures
+  ink: '#12100D',
+  nearBlack: '#1A1712',
+  smokeBrown: '#3E332A',
+  rawUmber: '#5A4630',
 
-export const FONT = {
-  title: '"Georgia", "Times New Roman", serif',
-  body: '"Georgia", serif',
-};
+  // Mids — lit earth, hide, grass
+  burntSienna: '#8A5A32',
+  ochre: '#C2913F',
+  deadGrass: '#D8B863',
+
+  // Sky and light
+  duskBlue: '#4A5A6B',
+  paleSky: '#9FB0BC',
+  dawnHaze: '#C9C3B4',
+  moonSilver: '#D6DEE4',
+  dustWhite: '#F0E9DA',
+  goldHorizon: '#E0913A',
+
+  // Water
+  darkWater: '#1C2830',
+} as const;
+
+export const FPS = 30;
+export const DURATION_FRAMES = 1800;
