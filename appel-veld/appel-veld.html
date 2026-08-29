@@ -1,0 +1,1756 @@
+<title>Die Veldhek</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
+
+<style>
+/* ============================================================
+   APPEL — DIE VELDHEK
+   Donker-eerste. Die veld snags is die grond; daglig is die variant.
+   ============================================================ */
+
+:root{
+  /* --- veld-nag (verstek) --- */
+  --soot:#0A0C0B;          /* grond, groen-geneigde amper-swart */
+  --soot-2:#101413;        /* verhoogde oppervlak */
+  --soot-3:#171C1A;        /* kaart / put */
+  --veld:#1B2A21;          /* diep veldgroen */
+  --veld-lit:#27392E;
+  --sand:#C9B48B;
+  --bone:#EBE4D4;          /* primêre teks */
+  --taupe:#8B8574;         /* gedempte teks */
+  --taupe-dim:#5E5B51;
+  --ember:#FD802E;         /* aksent — haarlyne en stiksel */
+  --ember-deep:#A8410F;
+  --slate:#233D4C;
+  --line:#252B28;
+  --line-soft:#1A1F1D;
+  --focus:#FD802E;
+
+  --grain-opacity:.055;
+  --shadow-lift:0 1px 0 rgba(235,228,212,.04);
+
+  --step--1:clamp(.72rem,.68rem + .18vw,.8rem);
+  --step-0:clamp(.94rem,.9rem + .2vw,1.02rem);
+  --step-1:clamp(1.1rem,1rem + .5vw,1.3rem);
+  --step-2:clamp(1.5rem,1.25rem + 1.1vw,2.1rem);
+  --step-3:clamp(2.1rem,1.6rem + 2.4vw,3.6rem);
+  --step-4:clamp(3rem,1.9rem + 5.2vw,6.5rem);
+  --step-5:clamp(4.2rem,1.6rem + 11.5vw,13rem);
+
+  --gutter:clamp(1.15rem,4vw,4.5rem);
+  --maxw:1440px;
+
+  --serif:"Instrument Serif",Iowan Old Style,Palatino,Georgia,serif;
+  --sans:"Archivo",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --display:"Anton","Archivo Narrow","Arial Narrow",Impact,sans-serif;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:5rem;color-scheme:dark}
+@media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto} }
+body{
+  margin:0;
+  background:var(--soot);
+  color:var(--bone);
+  font-family:var(--sans);
+  font-size:var(--step-0);
+  line-height:1.6;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* korrelrige papier / roet — een klein data-URI, geen raster */
+body::after{
+  content:"";position:fixed;inset:0;z-index:9999;pointer-events:none;
+  opacity:var(--grain-opacity);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode:overlay;
+}
+
+::selection{background:var(--ember);color:var(--soot)}
+:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+
+h1,h2,h3,h4,p,figure,ul,ol{margin:0}
+ul{padding:0;list-style:none}
+img,svg,canvas{display:block;max-width:100%}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+
+.wrap{max-width:var(--maxw);margin-inline:auto;padding-inline:var(--gutter)}
+.rule{height:1px;background:var(--line);border:0;margin:0}
+
+/* --------- gedeelde tipografie --------- */
+.kicker{
+  font-size:var(--step--1);letter-spacing:.24em;text-transform:uppercase;
+  color:var(--taupe);font-weight:500;
+  display:flex;align-items:center;gap:.7em;
+}
+.kicker::before{content:"";width:1.6em;height:1px;background:var(--ember);flex:none}
+.display{
+  font-family:var(--display);font-weight:400;line-height:.92;
+  letter-spacing:.005em;text-transform:uppercase;text-wrap:balance;
+}
+.serif{font-family:var(--serif);font-weight:400;line-height:1.28}
+.serif em{font-style:italic;color:var(--sand)}
+.lede{font-size:var(--step-1);color:var(--taupe);max-width:38ch;line-height:1.55}
+.body-copy{max-width:62ch;color:var(--taupe)}
+.body-copy strong{color:var(--bone);font-weight:500}
+
+section{position:relative;scroll-margin-top:4.6rem}
+.sect{padding-block:clamp(3.5rem,9vw,8rem)}
+.sect-head{display:grid;gap:clamp(.8rem,2vw,1.4rem);margin-bottom:clamp(2rem,5vw,3.5rem)}
+.sect-head h2{font-size:var(--step-3)}
+
+/* ============================================================
+   NAV
+   ============================================================ */
+.nav{
+  position:sticky;top:0;z-index:60;
+  background:color-mix(in srgb,var(--soot) 86%,transparent);
+  backdrop-filter:blur(14px) saturate(1.1);
+  border-bottom:1px solid var(--line-soft);
+}
+.nav-in{
+  max-width:var(--maxw);margin-inline:auto;padding:.7rem var(--gutter);
+  display:flex;align-items:center;gap:clamp(.9rem,3vw,2.4rem);
+}
+.nav-mark{font-family:var(--display);font-size:1.15rem;letter-spacing:.14em;line-height:1}
+.nav-mark span{color:var(--ember)}
+.nav-links{display:flex;gap:clamp(.9rem,2vw,1.9rem);margin-left:auto;overflow-x:auto;scrollbar-width:none}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{
+  font-size:var(--step--1);letter-spacing:.14em;text-transform:uppercase;
+  color:var(--taupe);white-space:nowrap;padding-block:.35rem;
+  border-bottom:1px solid transparent;transition:color .18s,border-color .18s;
+}
+.nav-links a:hover,.nav-links a:focus-visible{color:var(--bone);border-bottom-color:var(--ember)}
+@media (max-width:760px){ .nav-links{display:none} }
+
+/* ============================================================
+   HERO
+   ============================================================ */
+.hero{position:relative;min-height:min(92svh,860px);display:grid;isolation:isolate;overflow:hidden}
+@media (max-width:640px){ .hero{min-height:min(88svh,760px)} }
+/* kort skerms: die hek moet steeds sigbaar wees sonder om te rol */
+@media (max-height:820px) and (min-width:641px){
+  .hero .wordmark{width:min(72%,27rem)}
+  .hero .hero-in{gap:.5rem;padding-bottom:clamp(1.4rem,3vw,2.2rem)}
+  .hero .hero-ask .a{font-size:var(--step-2)}
+  .hero .hero-ask .q{font-size:var(--step-1)}
+}
+#heroCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.hero-veil{
+  position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:
+    radial-gradient(110% 96% at 82% 16%,transparent 0%,color-mix(in srgb,var(--soot) 55%,transparent) 46%,color-mix(in srgb,var(--soot) 93%,transparent) 88%),
+    linear-gradient(105deg,var(--soot) 0%,color-mix(in srgb,var(--soot) 88%,transparent) 34%,transparent 62%),
+    linear-gradient(to bottom,color-mix(in srgb,var(--soot) 62%,transparent) 0%,transparent 34%,color-mix(in srgb,var(--soot) 88%,transparent) 100%);
+}
+.hero-in{
+  position:relative;z-index:2;align-self:end;
+  max-width:var(--maxw);margin-inline:auto;width:100%;
+  padding:0 var(--gutter) clamp(2.2rem,6vw,4.2rem);
+  display:grid;gap:clamp(.7rem,1.7vw,1.25rem);
+}
+.hero-eyebrow{
+  display:flex;align-items:center;gap:.8rem;
+  font-size:var(--step--1);letter-spacing:.3em;text-transform:uppercase;color:var(--sand);
+}
+.hero-eyebrow i{display:block;width:clamp(1.5rem,6vw,4rem);height:1px;background:var(--ember);font-style:normal}
+
+.wordmark{width:min(84%,34rem);height:auto;color:var(--bone);margin-block:.04em -.02em}
+.wordmark text{font-family:var(--display);font-size:100px;letter-spacing:.012em}
+
+.hero-ask{display:grid;gap:.2rem;max-width:34ch;margin-top:.5rem}
+.hero-ask .q{
+  font-family:var(--serif);font-size:var(--step-2);color:var(--taupe);
+  font-style:italic;line-height:1.15;
+}
+.hero-ask .a{
+  font-family:var(--display);font-size:var(--step-3);color:var(--bone);line-height:.95;
+  text-transform:uppercase;
+}
+.hero-ask .a b{color:var(--ember);font-weight:inherit}
+.hero-sub{color:var(--taupe);max-width:44ch;font-size:var(--step--1)}
+.hero-ask{max-width:34ch}
+
+.hero-actions{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;margin-top:.4rem}
+.btn{
+  --btn-fg:var(--soot);--btn-bg:var(--bone);
+  display:inline-flex;align-items:center;gap:.7em;
+  padding:.78em 1.35em;background:var(--btn-bg);color:var(--btn-fg);
+  font-size:var(--step--1);letter-spacing:.16em;text-transform:uppercase;font-weight:600;
+  border:1px solid var(--btn-bg);transition:background .2s,color .2s,border-color .2s,transform .2s;
+}
+.btn:hover,.btn:focus-visible{transform:translateY(-1px)}
+.btn.ghost{--btn-bg:transparent;--btn-fg:var(--bone);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--ember);--btn-fg:var(--ember)}
+.btn svg{width:1em;height:1em;flex:none}
+
+/* ============================================================
+   REIS — die drie hekke
+   ============================================================ */
+.reis{border-block:1px solid var(--line);background:var(--soot-2)}
+.reis-grid{display:grid;grid-template-columns:repeat(3,1fr)}
+.reis-step{
+  padding:clamp(1.4rem,3.4vw,2.6rem) clamp(1rem,2.6vw,2.2rem);
+  display:grid;gap:.55rem;align-content:start;
+  border-left:1px solid var(--line);
+  transition:background .25s;
+}
+.reis-step:first-child{border-left:0}
+.reis-step:hover{background:var(--soot-3)}
+.reis-step .n{
+  font-family:var(--serif);font-size:var(--step-1);color:var(--ember);line-height:1;
+}
+.reis-step h3{font-family:var(--display);font-size:var(--step-1);letter-spacing:.03em;text-transform:uppercase;font-weight:400}
+.reis-step p{font-size:var(--step--1);color:var(--taupe);line-height:1.5}
+@media (max-width:760px){
+  .reis-grid{grid-template-columns:1fr}
+  .reis-step{border-left:0;border-top:1px solid var(--line)}
+  .reis-step:first-child{border-top:0}
+}
+
+/* ============================================================
+   DRAERSPOOR — die hoogtepunt
+   ============================================================ */
+#draerspoor{background:var(--soot);padding-bottom:clamp(3rem,7vw,6rem)}
+.ds-head{
+  display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);
+  gap:clamp(1.2rem,4vw,3.5rem);align-items:end;
+  padding-block:clamp(3rem,7vw,6rem) clamp(1.6rem,4vw,2.6rem);
+}
+.ds-head h2{font-size:clamp(2.6rem,1.1rem + 6.6vw,7.4rem);line-height:.84;letter-spacing:-.005em}
+.ds-head .body-copy{font-size:var(--step-0)}
+@media (max-width:860px){ .ds-head{grid-template-columns:1fr;align-items:start} }
+
+/* -- die hek: terrein-latte -- */
+.veldhek{
+  grid-area:veld;min-width:0;
+  display:flex;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;
+  border-block:1px solid var(--line);
+  scrollbar-width:none;
+}
+.veldhek::-webkit-scrollbar{display:none}
+.hek-label{
+  flex:none;display:grid;place-content:center;padding-inline:1.1rem;
+  font-size:var(--step--1);letter-spacing:.2em;text-transform:uppercase;color:var(--taupe-dim);
+  border-right:1px solid var(--line);white-space:nowrap;
+}
+.hek-lat{
+  flex:1 0 auto;min-width:8.5rem;scroll-snap-align:start;
+  padding:.85rem 1.15rem;text-align:left;
+  border-right:1px solid var(--line);
+  color:var(--taupe);position:relative;
+  font-size:var(--step--1);letter-spacing:.13em;text-transform:uppercase;
+  transition:color .2s,background .2s;
+}
+.hek-lat::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--ember);
+  transform:scaleX(0);transform-origin:left;transition:transform .28s cubic-bezier(.22,1,.36,1);
+}
+.hek-lat:hover{color:var(--bone);background:var(--soot-2)}
+.hek-lat[aria-pressed="true"]{color:var(--bone);background:var(--soot-2)}
+.hek-lat[aria-pressed="true"]::after{transform:scaleX(1)}
+.hek-lat small{display:block;font-size:.68rem;letter-spacing:.04em;text-transform:none;color:var(--taupe-dim);margin-top:.15rem}
+
+/* -- roosterindeling -- */
+.ds-grid>*{min-width:0}
+.ds-grid{
+  display:grid;
+  grid-template-columns:minmax(240px,290px) minmax(0,1fr) minmax(260px,320px);
+  grid-template-areas:"veld veld veld" "lys stage info";
+  border:1px solid var(--line);border-top:0;
+}
+@media (max-width:1180px){
+  .ds-grid{grid-template-columns:minmax(220px,260px) minmax(0,1fr);
+    grid-template-areas:"veld veld" "lys stage" "info info";}
+}
+@media (max-width:860px){
+  .ds-grid{grid-template-columns:1fr;grid-template-areas:"stage" "veld" "lys" "info";border-top:1px solid var(--line)}
+}
+
+/* -- verhoog -- */
+.stage{
+  grid-area:stage;min-width:0;position:relative;background:var(--soot-2);
+  border-inline:1px solid var(--line);min-height:320px;
+}
+@media (max-width:860px){ .stage{border-inline:0;border-bottom:1px solid var(--line)} }
+.stage-canvas-box{position:relative;width:100%;aspect-ratio:4/3.05;overflow:hidden}
+@media (max-width:860px){ .stage-canvas-box{aspect-ratio:1/1} }
+#stageCanvas{width:100%;height:100%}
+/* registrasiemerke — 'n drukker se snymerke, nie 'n rand nie */
+.regmark{position:absolute;width:14px;height:14px;pointer-events:none;opacity:.85}
+.regmark::before,.regmark::after{content:"";position:absolute;background:var(--ember)}
+.regmark::before{left:0;top:0;width:100%;height:1px}
+.regmark::after{left:0;top:0;width:1px;height:100%}
+.regmark.tl{top:10px;left:10px}
+.regmark.tr{top:10px;right:10px;transform:scaleX(-1)}
+.regmark.bl{bottom:10px;left:10px;transform:scaleY(-1)}
+.regmark.br{bottom:10px;right:10px;transform:scale(-1)}
+
+.stage-bar{
+  display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;
+  padding:.7rem .9rem;border-top:1px solid var(--line);background:var(--soot);
+}
+.segmented{display:flex;border:1px solid var(--line)}
+.segmented button{
+  padding:.45em .9em;font-size:var(--step--1);letter-spacing:.16em;text-transform:uppercase;
+  color:var(--taupe);transition:color .18s,background .18s;
+}
+.segmented button+button{border-left:1px solid var(--line)}
+.segmented button[aria-pressed="true"]{background:var(--bone);color:var(--soot)}
+.segmented button:hover{color:var(--bone)}
+.segmented button[aria-pressed="true"]:hover{color:var(--soot)}
+
+.kyk-btn{
+  margin-left:auto;display:inline-flex;align-items:center;gap:.55em;
+  padding:.45em .9em;border:1px solid var(--line);
+  font-size:var(--step--1);letter-spacing:.16em;text-transform:uppercase;color:var(--taupe);
+  transition:color .18s,border-color .18s,background .18s;
+}
+.kyk-btn .dot{width:.5em;height:.5em;background:var(--taupe-dim);border-radius:50%;transition:background .18s}
+.kyk-btn:hover{color:var(--bone);border-color:var(--taupe)}
+.kyk-btn[aria-pressed="true"]{color:var(--ember);border-color:var(--ember)}
+.kyk-btn[aria-pressed="true"] .dot{background:var(--ember)}
+
+.kyk-note{
+  padding:.55rem .9rem;border-top:1px solid var(--line-soft);background:var(--soot);
+  font-size:.74rem;color:var(--taupe-dim);line-height:1.45;
+}
+.kyk-note b{color:var(--taupe);font-weight:500}
+
+/* -- spoorlys -- */
+.spoorlys{grid-area:lys;min-width:0;background:var(--soot);display:flex;flex-direction:column}
+.lys-cap{
+  padding:.7rem .9rem;font-size:var(--step--1);letter-spacing:.2em;text-transform:uppercase;
+  color:var(--taupe-dim);border-bottom:1px solid var(--line);
+}
+.lys-items{display:flex;flex-direction:column;flex:1;min-width:0}
+.spoor-item{
+  display:grid;grid-template-columns:44px minmax(0,1fr);gap:.75rem;align-items:center;
+  padding:.62rem .9rem;text-align:left;border-bottom:1px solid var(--line-soft);
+  position:relative;transition:background .2s;
+}
+.spoor-item:last-child{border-bottom:0}
+.spoor-item::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--ember);
+  transform:scaleY(0);transform-origin:top;transition:transform .3s cubic-bezier(.22,1,.36,1);
+}
+.spoor-item:hover{background:var(--soot-2)}
+.spoor-item[aria-pressed="true"]{background:var(--soot-2)}
+.spoor-item[aria-pressed="true"]::before{transform:scaleY(1)}
+.spoor-item canvas{width:44px;height:44px;border:1px solid var(--line)}
+.spoor-item>span:last-child{display:grid;gap:.14rem;min-width:0}
+.spoor-item .nm{
+  display:block;font-family:var(--display);font-size:.98rem;letter-spacing:.05em;text-transform:uppercase;
+  color:var(--taupe);line-height:1.05;transition:color .2s;
+}
+.spoor-item[aria-pressed="true"] .nm,.spoor-item:hover .nm{color:var(--bone)}
+.spoor-item .tr{display:block;font-size:.7rem;color:var(--taupe-dim);line-height:1.3}
+.spoor-item .beperk{
+  justify-self:start;margin-top:.1rem;font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--ember);border:1px solid color-mix(in srgb,var(--ember) 45%,transparent);padding:.05em .45em;
+}
+@media (max-width:860px){
+  .spoorlys{border-bottom:1px solid var(--line)}
+  .lys-items{flex-direction:row;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+  .lys-items::-webkit-scrollbar{display:none}
+  .spoor-item{
+    flex:0 0 auto;grid-template-columns:1fr;gap:.45rem;width:9.5rem;
+    scroll-snap-align:start;border-bottom:0;border-right:1px solid var(--line-soft);
+    padding:.7rem .75rem;
+  }
+  .spoor-item::before{width:100%;height:2px;bottom:auto;transform:scaleX(0);transform-origin:left}
+  .spoor-item[aria-pressed="true"]::before{transform:scaleX(1)}
+  .spoor-item canvas{width:100%;height:auto;aspect-ratio:1}
+}
+
+/* -- inligtingspaneel -- */
+.spoorinfo{
+  grid-area:info;min-width:0;background:var(--soot);border-left:1px solid var(--line);
+  display:flex;flex-direction:column;
+}
+@media (max-width:1180px){ .spoorinfo{border-left:0;border-top:1px solid var(--line)} }
+.info-pad{padding:1rem .95rem;display:grid;gap:.75rem}
+.info-name{font-family:var(--display);font-size:var(--step-2);line-height:.92;letter-spacing:.02em;text-transform:uppercase}
+.info-terrein{font-family:var(--serif);font-style:italic;color:var(--sand);font-size:var(--step-1);line-height:1.25}
+.look{display:grid;gap:.28rem;padding-top:.7rem;border-top:1px solid var(--line-soft)}
+.look dt{
+  font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--taupe-dim);
+}
+.look dd{margin:0;color:var(--taupe);font-size:var(--step--1);line-height:1.55}
+.look.tweede dt{color:var(--ember)}
+.look.tweede dd{color:var(--bone)}
+
+.knit{border-top:1px solid var(--line);padding:1rem .95rem;display:grid;gap:.6rem;margin-top:auto}
+.knit-cap{
+  font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--taupe-dim);
+  display:flex;justify-content:space-between;gap:1rem;
+}
+.knit-cap b{color:var(--taupe);font-weight:500;letter-spacing:.1em}
+.knit-rows{display:grid;gap:.3rem}
+.knit-row{display:grid;grid-template-columns:1.6rem minmax(0,1fr) auto;gap:.6rem;align-items:center}
+.knit-sw{width:1.6rem;height:1.6rem;border:1px solid var(--line)}
+.knit-nm{font-size:var(--step--1);color:var(--taupe);line-height:1.2}
+.knit-hex{font-size:.7rem;color:var(--taupe-dim);font-variant-numeric:tabular-nums;letter-spacing:.05em}
+
+.kous-swap{
+  border-top:1px solid var(--line);padding:.85rem .95rem;display:grid;gap:.5rem;
+}
+.kous-swap p{font-size:.72rem;color:var(--taupe-dim);line-height:1.45}
+@media (max-width:860px){ .spoorinfo{border-top:0} }
+</style>
+<style>
+/* ============================================================
+   TREK AAN — dieselfde drie kleure, drie plekke
+   ============================================================ */
+.trek{background:var(--soot-2);border-block:1px solid var(--line)}
+.trek-grid{display:grid;grid-template-columns:repeat(3,1fr);border-left:1px solid var(--line)}
+.trek-cell{
+  border-right:1px solid var(--line);padding:clamp(1.2rem,3vw,2.2rem);
+  display:grid;gap:.9rem;align-content:start;
+}
+.trek-cell figure{
+  background:var(--soot);border:1px solid var(--line);
+  display:block;padding:clamp(.8rem,2vw,1.6rem);
+}
+.trek-cell figure canvas{width:100%;height:auto;display:block}
+#mockKous,#mockKep,#mockBand{aspect-ratio:1/1}
+#sokPaar{aspect-ratio:8/6.4}
+#kepGroot{aspect-ratio:8/5.4}
+.panel canvas{width:100%;height:auto;display:block}
+.trek-cap{display:grid;gap:.3rem}
+.trek-cap h3{font-family:var(--display);font-size:var(--step-1);letter-spacing:.05em;text-transform:uppercase;font-weight:400}
+.trek-cap p{font-size:var(--step--1);color:var(--taupe);line-height:1.5}
+@media (max-width:860px){
+  .trek-grid{grid-template-columns:1fr;border-left:0}
+  .trek-cell{border-right:0;border-bottom:1px solid var(--line)}
+  .trek-cell:last-child{border-bottom:0}
+}
+
+/* ============================================================
+   PRODUKSEKSIES
+   ============================================================ */
+.split{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:clamp(1.5rem,5vw,4.5rem);align-items:center;
+}
+.split.flip>*:first-child{order:2}
+@media (max-width:900px){
+  .split{grid-template-columns:1fr;gap:2rem}
+  .split.flip>*:first-child{order:0}
+}
+.panel{
+  background:var(--soot-2);border:1px solid var(--line);
+  padding:clamp(.7rem,1.8vw,1.4rem);display:grid;place-items:center;
+  position:relative;overflow:hidden;
+}
+.panel::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(90% 70% at 50% 30%,transparent 40%,color-mix(in srgb,var(--soot) 55%,transparent) 100%);
+}
+.panel>*{position:relative}
+.feature-list{display:grid;gap:.55rem;margin-top:.6rem}
+.feature-list li{
+  position:relative;padding:.6rem 0 0 1.15rem;border-top:1px solid var(--line-soft);
+  font-size:var(--step--1);color:var(--taupe);line-height:1.55;
+}
+.feature-list li::before{
+  content:"";position:absolute;left:0;top:1.32rem;width:.55rem;height:1px;background:var(--ember);
+}
+.feature-list li b{color:var(--bone);font-weight:500}
+
+.band-quote{
+  font-family:var(--serif);font-size:var(--step-2);line-height:1.2;color:var(--bone);
+  max-width:22ch;
+}
+.band-quote em{font-style:italic;color:var(--ember)}
+
+/* ============================================================
+   VELLIE
+   ============================================================ */
+#vellie{background:var(--soot-2);border-block:1px solid var(--line)}
+.vellie-stage{
+  background:
+    linear-gradient(to bottom,color-mix(in srgb,var(--slate) 24%,var(--soot)) 0%,var(--soot) 100%);
+  border:1px solid var(--line);padding:clamp(1rem,3vw,2.4rem);
+  position:relative;overflow:hidden;
+}
+.vellie-stage svg{width:100%;height:auto}
+.prototipe{
+  position:absolute;top:.85rem;left:.85rem;z-index:2;
+  font-size:.6rem;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--ember);border:1px solid color-mix(in srgb,var(--ember) 50%,transparent);
+  padding:.25em .6em;background:color-mix(in srgb,var(--soot) 70%,transparent);
+}
+.spec-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:1.2rem}
+.spec-cell{background:var(--soot-2);padding:.85rem .95rem;display:grid;gap:.35rem}
+.spec-cell .sw{width:100%;height:2.1rem;border:1px solid var(--line)}
+.spec-cell .lbl{font-size:.66rem;letter-spacing:.18em;text-transform:uppercase;color:var(--taupe-dim)}
+.spec-cell .val{font-size:var(--step--1);color:var(--bone);line-height:1.3}
+.spec-cell .hx{font-size:.68rem;color:var(--taupe-dim);font-variant-numeric:tabular-nums}
+@media (max-width:520px){ .spec-grid{grid-template-columns:1fr} }
+
+/* ============================================================
+   VERPAKKING
+   ============================================================ */
+.pak-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));
+  gap:1px;background:var(--line);border:1px solid var(--line);
+}
+.pak-cell{background:var(--soot);padding:clamp(1rem,2.4vw,1.6rem);display:grid;gap:.85rem;align-content:start}
+.pak-cell figure{background:var(--soot-2);border:1px solid var(--line-soft);aspect-ratio:5/3.1;display:grid;place-items:center;padding:.35rem}
+.pak-cell figure svg{width:100%;height:100%}
+.pak-cell h3{
+  font-family:var(--display);font-size:var(--step-1);letter-spacing:.05em;text-transform:uppercase;font-weight:400;
+}
+.pak-cell p{font-size:var(--step--1);color:var(--taupe);line-height:1.55}
+
+/* ============================================================
+   UITGANG
+   ============================================================ */
+.hek-uit{
+  border-top:1px solid var(--line);background:var(--soot);
+  padding-block:clamp(3rem,8vw,7rem);text-align:left;
+}
+.hek-uit .display{font-size:var(--step-4);line-height:.85}
+.hek-uit .steps{
+  display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;margin-top:1.6rem;
+  font-size:var(--step--1);letter-spacing:.16em;text-transform:uppercase;color:var(--taupe);
+}
+.hek-uit .steps span{display:flex;align-items:center;gap:1.4rem}
+.hek-uit .steps span::after{content:"";width:1.6rem;height:1px;background:var(--line)}
+.hek-uit .steps span:last-child::after{display:none}
+
+footer{border-top:1px solid var(--line);background:var(--soot-2);padding-block:1.6rem}
+.foot-in{display:flex;flex-wrap:wrap;gap:.8rem 2rem;align-items:baseline;font-size:.72rem;color:var(--taupe-dim);letter-spacing:.1em;text-transform:uppercase}
+.foot-in .mk{font-family:var(--display);font-size:.95rem;letter-spacing:.14em;color:var(--taupe)}
+
+/* ============================================================
+   ONTHULLING BY SCROLL
+   ============================================================ */
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1)}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;transition-duration:.001ms !important}
+  .reveal{opacity:1;transform:none}
+}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+</style>
+<!-- ===== filters: growwe, vintage inkerosie vir die woordmerk ===== -->
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <filter id="rou" x="-8%" y="-25%" width="116%" height="150%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.016 0.028" numOctaves="4" seed="7" result="grof"/>
+    <feDisplacementMap in="SourceGraphic" in2="grof" scale="4.2" xChannelSelector="R" yChannelSelector="G" result="skuif"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.42" numOctaves="2" seed="19" result="korrel"/>
+    <feDisplacementMap in="skuif" in2="korrel" scale="1.6" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <filter id="rou-klein" x="-10%" y="-30%" width="120%" height="160%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.05 0.08" numOctaves="3" seed="11" result="g"/>
+    <feDisplacementMap in="SourceGraphic" in2="g" scale="1.5" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
+
+<header class="nav">
+  <div class="nav-in">
+    <a class="nav-mark" href="#bo">APPEL<span>.</span></a>
+    <nav class="nav-links" aria-label="Hoofnavigasie">
+      <a href="#draerspoor">Draerspoor</a>
+      <a href="#voetfoute">Voet Foute</a>
+      <a href="#kopskadu">Kopskadu</a>
+      <a href="#vellie">Vellies</a>
+      <a href="#verpakking">Verpakking</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ===================== HERO ===================== -->
+<section class="hero" id="bo">
+  <canvas id="heroCanvas" aria-hidden="true"></canvas>
+  <div class="hero-veil"></div>
+  <div class="hero-in">
+    <p class="hero-eyebrow"><i></i>Die Veldhek</p>
+
+    <svg class="wordmark" viewBox="0 0 620 132" role="img" aria-label="APPEL">
+      <text x="0" y="103" fill="currentColor" filter="url(#rou)">APPEL</text>
+    </svg>
+
+    <div class="hero-ask">
+      <p class="q">Wat maak ons hierdie naweek?</p>
+      <p class="a">Voet <b>Foute</b>.</p>
+    </div>
+
+    <p class="hero-sub">APPEL maak veldgoed. Elke spoor loop in drie kleure &mdash; gebrei, nie gedruk nie &mdash; en &#8217;n naweek wat homself nie hoef te verduidelik nie.</p>
+
+    <div class="hero-actions">
+      <a class="btn" href="#draerspoor">
+        Kies jou veld
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+      </a>
+      <a class="btn ghost" href="#vellie">Ranger vellie</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== DIE DRIE HEKKE ===================== -->
+<section class="reis" aria-label="Koopreis">
+  <div class="wrap" style="padding-inline:0">
+    <div class="reis-grid">
+      <a class="reis-step" href="#draerspoor">
+        <span class="n">i</span>
+        <h3>Kies jou veld</h3>
+        <p>Die terrein kies die kleur. Klip loop anders as gras.</p>
+      </a>
+      <a class="reis-step" href="#draerspoor">
+        <span class="n">ii</span>
+        <h3>Kies jou spoor</h3>
+        <p>Elke spoor bly in sy eie dier se tonaliteit.</p>
+      </a>
+      <a class="reis-step" href="#trek">
+        <span class="n">iii</span>
+        <h3>Trek aan. Gaan uit.</h3>
+        <p>Die res is nie ons werk nie.</p>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== DRAERSPOOR ===================== -->
+<section id="draerspoor">
+  <div class="wrap">
+    <div class="ds-head reveal">
+      <div style="display:grid;gap:.9rem">
+        <p class="kicker">Patroonstelsel</p>
+        <h2 class="display">Draerspoor</h2>
+      </div>
+      <p class="body-copy">Elke DRAERSPOOR loop in presies <strong>drie kleure</strong>, want dit moet as &#8217;n regte jacquard brei &mdash; en &#8217;n patroon wat nie eg gebrei kan word nie, is net &#8217;n prentjie. Die <strong>makro</strong> dra die terrein: klip, gras, stof, gebreekte lig. Die <strong>mikro</strong> dra die steek. Wat tussen die twee lê, sien jy eers die <strong>tweede keer</strong>.</p>
+    </div>
+  </div>
+
+  <div class="wrap" style="padding-inline:var(--gutter)">
+    <div class="ds-grid reveal">
+
+      <div class="veldhek" role="group" aria-label="Kies jou veld">
+        <span class="hek-label">Kies jou veld</span>
+        <!-- terrein-latte ingespuit -->
+      </div>
+
+      <div class="stage">
+        <div class="stage-canvas-box">
+          <canvas id="stageCanvas" role="img" aria-label="Groot aansig van die gekose DRAERSPOOR-patroon"></canvas>
+          <span class="regmark tl"></span><span class="regmark tr"></span>
+          <span class="regmark bl"></span><span class="regmark br"></span>
+        </div>
+        <div class="stage-bar">
+          <div class="segmented" role="group" aria-label="Skaal">
+            <button type="button" data-skaal="makro" aria-pressed="true">Makro</button>
+            <button type="button" data-skaal="mikro" aria-pressed="false">Mikro</button>
+          </div>
+          <button type="button" class="kyk-btn" id="kykBtn" aria-pressed="false">
+            <span class="dot" aria-hidden="true"></span> Tweede kyk
+          </button>
+        </div>
+        <p class="kyk-note" id="kykNote">
+          <b>Makro</b> wys die terrein soos dit op die been sit. <b>Mikro</b> wys dit soos die naald dit brei.
+        </p>
+      </div>
+
+      <div class="spoorlys">
+        <p class="lys-cap">Kies jou spoor</p>
+        <div class="lys-items" role="group" aria-label="Kies jou spoor">
+          <!-- spoor-items ingespuit -->
+        </div>
+      </div>
+
+      <div class="spoorinfo" aria-live="polite">
+        <div class="info-pad">
+          <h3 class="info-name" id="infoNaam">&nbsp;</h3>
+          <p class="info-terrein" id="infoTerrein">&nbsp;</p>
+          <dl class="look">
+            <dt>Eerste kyk</dt>
+            <dd id="infoEerste">&nbsp;</dd>
+          </dl>
+          <dl class="look tweede">
+            <dt>Tweede kyk</dt>
+            <dd id="infoTweede">&nbsp;</dd>
+          </dl>
+        </div>
+        <div class="knit">
+          <p class="knit-cap"><span>Breigare</span> <b id="knitTel">3 kleure</b></p>
+          <div class="knit-rows" id="knitRows"></div>
+        </div>
+        <div class="kous-swap" id="kousSwap" hidden>
+          <div class="segmented" role="group" aria-label="Kies kous">
+            <button type="button" data-helfte="0" aria-pressed="true">Linkerkous</button>
+            <button type="button" data-helfte="1" aria-pressed="false">Regterkous</button>
+          </div>
+          <p>VYFSPOOR is oor twee kouse gebou. Nie een van die twee dra al vyf nie.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ===================== TREK AAN ===================== -->
+<section class="trek sect" id="trek">
+  <div class="wrap">
+    <div class="sect-head reveal">
+      <p class="kicker">Toepassing</p>
+      <h2 class="display">Trek aan. Gaan uit.</h2>
+      <p class="body-copy">Dieselfde drie kleure, drie plekke. Kies hierbo, en kyk hoe dit sit.</p>
+    </div>
+  </div>
+  <div class="wrap" style="padding-inline:var(--gutter)">
+    <div class="trek-grid reveal">
+      <div class="trek-cell">
+        <figure><canvas id="mockKous" width="440" height="620"></canvas></figure>
+        <div class="trek-cap"><h3>Voet Foute</h3><p>Gebrei in drie kleure. Die patroon sit in die materiaal, nie bo-op nie.</p></div>
+      </div>
+      <div class="trek-cell">
+        <figure><canvas id="mockKep" width="620" height="440"></canvas></figure>
+        <div class="trek-cap"><h3>Kopskadu</h3><p>Rustige kroon, en die spoor doen die werk.</p></div>
+      </div>
+      <div class="trek-cell">
+        <figure><canvas id="mockBand" width="620" height="440"></canvas></figure>
+        <div class="trek-cap"><h3>Papierband</h3><p>Die vraag staan op die band. Die antwoord ook.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- ===================== VOET FOUTE ===================== -->
+<section class="sect" id="voetfoute">
+  <div class="wrap">
+    <div class="split reveal">
+      <div class="panel"><canvas id="sokPaar" width="720" height="620" role="img" aria-label="Twee VOET FOUTE-kouse in die gekose DRAERSPOOR"></canvas></div>
+      <div style="display:grid;gap:1.1rem">
+        <p class="kicker">Sokkies</p>
+        <h2 class="display" style="font-size:var(--step-3)">Voet Foute</h2>
+        <p class="body-copy">Die naam is die antwoord op die vraag. Elke paar dra <strong>een DRAERSPOOR in drie kleure</strong> &mdash; gebrei, sodat die patroon in die materiaal sit en nie bo-op lê nie. Daarom is drie die getal: dis wat &#8217;n jacquard eerlik kan hou.</p>
+        <ul class="feature-list">
+          <li><b>Drie gare, geen meer nie.</b> Die patroon is vir die naald geteken, nie vir &#8217;n drukker nie.</li>
+          <li><b>Makro op die kuit, mikro op die voet.</b> Die skaal draai waar die been draai.</li>
+          <li><b>VYFSPOOR loop as &#8217;n paar.</b> Drie spore op die een kous, twee op die ander.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- ===================== KOPSKADU ===================== -->
+<section class="sect" id="kopskadu">
+  <div class="wrap">
+    <div class="split flip reveal">
+      <div style="display:grid;gap:1.1rem">
+        <p class="kicker">Kepse</p>
+        <h2 class="display" style="font-size:var(--step-3)">Kopskadu</h2>
+        <p class="body-copy">&#8217;n Kep is &#8217;n stuk skaduwee wat jy saamdra. Ons hou die kroon rustig en laat die spoor die werk doen &mdash; die klep dra die makro, die kroon dra die mikro, en die APPEL-merk bly klein genoeg om nie te skree nie.</p>
+        <p class="band-quote">Die kep moet <em>sigbaar</em> bly. Jy koop wat jy sien.</p>
+      </div>
+      <div class="panel"><canvas id="kepGroot" width="720" height="540" role="img" aria-label="KOPSKADU-kep in die gekose DRAERSPOOR"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== RANGER VELLIE ===================== -->
+<section class="sect" id="vellie">
+  <div class="wrap">
+    <div class="sect-head reveal" style="max-width:62ch">
+      <p class="kicker">Saam Jim Green</p>
+      <h2 class="display">Ranger Vellie</h2>
+      <p class="body-copy">Room-khaki bo-leer. &#8217;n Olyfgroen APPEL-merk met helder oranje skadulyne &mdash; die misdruk is die punt, nie &#8217;n fout nie. En sunburst-oranje stiksel wat die hele skoen se lyn volg, van die klapstuk tot om die soolnaat.</p>
+    </div>
+
+    <div class="vellie-stage reveal">
+      <span class="prototipe">Prototipe &mdash; ontwerp in ontwikkeling</span>
+      <svg viewBox="20 80 556 204" role="img" aria-label="Ranger vellie in room-khaki met olyfgroen APPEL-merk en sunburst-oranje stiksel">
+        <defs><clipPath id="bovenlaag"><path d="M52,237 L50,164 C50,128 66,106 100,100 C142,93 178,110 208,126 C240,143 266,148 290,150 L400,158 C456,164 496,174 518,192 C538,208 542,232 528,237 Z"/></clipPath></defs>
+
+        <ellipse cx="296" cy="278" rx="248" ry="4.5" fill="#050706" opacity=".55"/>
+
+        <!-- buitesool -->
+        <path d="M42,250 L538,250 C560,254 562,268 538,272 L52,272 C32,270 28,256 42,250 Z" fill="#584C3B"/>
+        <g stroke="#463C2E" stroke-width="2" stroke-linecap="round" opacity=".6">
+          <path d="M74,258 v7"/><path d="M110,258 v7"/><path d="M146,258 v7"/><path d="M182,258 v7"/>
+          <path d="M218,258 v7"/><path d="M254,258 v7"/><path d="M290,258 v7"/><path d="M326,258 v7"/>
+          <path d="M362,258 v7"/><path d="M398,258 v7"/><path d="M434,258 v7"/><path d="M470,258 v7"/>
+        </g>
+
+        <!-- stiksool-rand -->
+        <path d="M46,230 L532,230 C552,234 556,246 538,252 L44,252 C28,248 32,231 46,230 Z" fill="#CBBB92"/>
+
+        <!-- bo-leer -->
+        <path d="M52,237 L50,164 C50,128 66,106 100,100 C142,93 178,110 208,126 C240,143 266,148 290,150 L400,158 C456,164 496,174 518,192 C538,208 542,232 528,237 Z" fill="#E2D5B1"/>
+
+        <g clip-path="url(#bovenlaag)">
+          <!-- neusdop -->
+          <path d="M440,168 C482,176 512,190 528,206 C542,220 540,240 528,244 L412,244 C414,214 424,186 440,168 Z" fill="#D8C9A3"/>
+          <!-- hakteenstuk -->
+          <path d="M24,100 C78,104 100,144 106,190 C109,212 110,230 110,244 L24,244 Z" fill="#D8C9A3"/>
+          <!-- vetervlak: die derby-V -->
+          <path d="M218,132 C242,144 266,152 292,156 L294,174 C262,170 232,158 208,144 Z" fill="#B5A47A"/>
+          <!-- tong -->
+          <path d="M208,144 C204,116 226,102 244,110 C260,118 262,138 254,156 Z" fill="#D0C098"/>
+          <!-- skaduwee bo die soolnaat -->
+          <path d="M36,222 L542,222 L542,244 L36,244 Z" fill="#CFBF96"/>
+
+          <!-- olyfgroen kraagbinding -->
+          <path d="M50,152 C50,124 66,100 100,94 C142,87 178,104 208,122 L202,134 C176,118 144,102 108,108 C78,113 62,132 62,154 Z" fill="#4A5A2E"/>
+          <path d="M62,154 C62,132 78,113 108,108 C144,102 176,118 202,134 L197,142 C174,127 145,113 112,118 C86,122 72,138 72,156 Z" fill="#3B4A23"/>
+
+          <!-- ================= sunburst-oranje stiksel ================= -->
+          <g fill="none" stroke="#FF8A1F" stroke-width="1.9" stroke-linecap="round" stroke-dasharray="5.5 4.6">
+            <path d="M56,224 L528,224"/>
+            <path d="M58,214 L524,214"/>
+            <path d="M440,170 C428,192 420,216 418,244"/>
+            <path d="M451,173 C439,195 431,219 429,244"/>
+            <path d="M108,106 C98,150 96,196 100,244"/>
+            <path d="M296,168 C306,196 310,222 310,244"/>
+            <path d="M62,154 C62,132 78,113 108,108 C144,102 176,118 202,134"/>
+            <path d="M214,138 C240,152 266,161 290,164"/>
+          </g>
+
+          <!-- ================= oogies en veters ================= -->
+          <g fill="none" stroke="#3E4A26" stroke-width="4.4" stroke-linecap="round">
+            <path d="M228,138 L268,150"/><path d="M248,144 L288,155"/>
+            <path d="M228,138 C214,124 220,106 236,102"/>
+            <path d="M236,102 C250,100 260,108 262,118"/>
+          </g>
+          <g fill="#453B2C">
+            <circle cx="228" cy="138" r="6"/><circle cx="248" cy="144" r="6"/>
+            <circle cx="268" cy="150" r="6"/><circle cx="288" cy="155" r="6"/>
+          </g>
+          <g fill="#EADFC3">
+            <circle cx="228" cy="138" r="2.7"/><circle cx="248" cy="144" r="2.7"/>
+            <circle cx="268" cy="150" r="2.7"/><circle cx="288" cy="155" r="2.7"/>
+          </g>
+
+          <!-- ============ APPEL: olyf met helder oranje skadulyne ============ -->
+          <g transform="translate(128,208) rotate(-2.5)">
+            <text x="7" y="6" font-family="Anton, Impact, sans-serif" font-size="28" letter-spacing=".9" fill="#FF6A00" opacity=".45">APPEL</text>
+            <text x="3.5" y="3" font-family="Anton, Impact, sans-serif" font-size="28" letter-spacing=".9" fill="#FF8A1F">APPEL</text>
+            <text x="0" y="0" font-family="Anton, Impact, sans-serif" font-size="28" letter-spacing=".9" fill="#4A5A2E" filter="url(#rou-klein)">APPEL</text>
+          </g>
+        </g>
+
+        <path d="M52,237 L50,164 C50,128 66,106 100,100 C142,93 178,110 208,126 C240,143 266,148 290,150 L400,158 C456,164 496,174 518,192 C538,208 542,232 528,237 Z" fill="none" stroke="#8B7D55" stroke-width="2" stroke-linejoin="round"/>
+      </svg>
+    </div>
+
+    <div class="spec-grid reveal">
+      <div class="spec-cell"><span class="sw" style="background:#DCCFAB"></span><span class="lbl">Bo-leer</span><span class="val">Room-khaki</span><span class="hx">#DCCFAB</span></div>
+      <div class="spec-cell"><span class="sw" style="background:#4A5A2E"></span><span class="lbl">Merk</span><span class="val">Olyfgroen APPEL</span><span class="hx">#4A5A2E</span></div>
+      <div class="spec-cell"><span class="sw" style="background:#FF6A00"></span><span class="lbl">Skadulyne</span><span class="val">Helder oranje misdruk</span><span class="hx">#FF6A00</span></div>
+      <div class="spec-cell"><span class="sw" style="background:#FF8A1F"></span><span class="lbl">Stiksel</span><span class="val">Sunburst-oranje</span><span class="hx">#FF8A1F</span></div>
+    </div>
+  </div>
+</section>
+<!-- ===================== VERPAKKING ===================== -->
+<section class="sect" id="verpakking" style="background:var(--soot-2);border-block:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sect-head reveal" style="max-width:60ch">
+      <p class="kicker">Verpakking</p>
+      <h2 class="display">Die band, nie die boks nie</h2>
+      <p class="body-copy">Verpakking moet begeerte dra, nie net beskerming nie. Ons hou dit skraal waar dit skraal moet wees, en swaar waar dit tel.</p>
+    </div>
+
+    <div class="pak-grid reveal">
+      <div class="pak-cell">
+        <figure>
+          <svg viewBox="0 0 300 180" role="img" aria-label="Enkelpaar in &#8217;n ongecoate papier-band">
+            <rect x="46" y="34" width="208" height="112" fill="#3A342A" stroke="#5A5142"/>
+            <rect x="118" y="22" width="64" height="136" fill="#D9CDB4"/>
+            <rect x="118" y="22" width="64" height="136" fill="none" stroke="#B9AC90" stroke-width="1"/>
+            <text x="150" y="66" text-anchor="middle" font-family="Archivo, sans-serif" font-size="7.4" letter-spacing="1.1" fill="#57503F">WAT MAAK ONS</text>
+            <text x="150" y="78" text-anchor="middle" font-family="Archivo, sans-serif" font-size="7.4" letter-spacing="1.1" fill="#57503F">HIERDIE NAWEEK?</text>
+            <text x="150" y="106" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="17" letter-spacing=".6" fill="#1E2620">VOET</text>
+            <text x="150" y="124" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="17" letter-spacing=".6" fill="#C4500C">FOUTE</text>
+            <path d="M126,138 H174" stroke="#B9AC90" stroke-width="1" stroke-dasharray="3 3"/>
+          </svg>
+        </figure>
+        <h3>Enkelpaar</h3>
+        <p>Ongecoate papier-band. Niks meer nie. Die vraag staan bo, die antwoord onder.</p>
+      </div>
+
+      <div class="pak-cell">
+        <figure>
+          <svg viewBox="0 0 300 180" role="img" aria-label="Naweekpak in &#8217;n donker olyfgroen boekboks">
+            <path d="M52,44 L204,26 L248,44 L248,150 L96,168 L52,150 Z" fill="#2E3A22"/>
+            <path d="M52,44 L204,26 L248,44 L96,62 Z" fill="#3C4A2C"/>
+            <path d="M96,62 L96,168 L52,150 L52,44 Z" fill="#232D1A"/>
+            <path d="M96,62 L248,44 L248,150 L96,168 Z" fill="none" stroke="#4A5A34" stroke-width="1"/>
+            <text x="172" y="112" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="15" letter-spacing="1" fill="#D9CDB4" transform="rotate(-6.8 172 112)">APPEL</text>
+            <path d="M120,128 L224,116" stroke="#C4500C" stroke-width="1.6"/>
+            <path d="M118,72 L226,60" stroke="#4A5A34" stroke-width="1"/>
+            <rect x="112" y="140" width="52" height="20" fill="#D9CDB4" transform="rotate(-6.8 138 150)"/>
+          </svg>
+        </figure>
+        <h3>Naweekpak</h3>
+        <p>Donker olyfgroen, rigiede boekboks. &#8217;n Kaart binne-in, en die spoor wat eers oopvou wanneer jy dit oopmaak.</p>
+      </div>
+
+      <div class="pak-cell">
+        <figure>
+          <svg viewBox="0 0 300 180" role="img" aria-label="Kep agter &#8217;n sterk belly band in die winkel">
+            <path d="M74,124 C74,72 106,44 150,44 C194,44 226,72 226,124 Z" fill="#3A342A" stroke="#5A5142"/>
+            <path d="M74,124 C50,126 26,134 24,142 C23,148 34,150 56,148 L226,132 L226,124 Z" fill="#312C24" stroke="#5A5142"/>
+            <rect x="62" y="96" width="176" height="40" fill="#D9CDB4"/>
+            <text x="150" y="114" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="13" letter-spacing=".8" fill="#1E2620">KOPSKADU</text>
+            <text x="150" y="127" text-anchor="middle" font-family="Archivo, sans-serif" font-size="6.4" letter-spacing="1.6" fill="#57503F">DRAERSPOOR &#183; DRIE KLEURE</text>
+          </svg>
+        </figure>
+        <h3>Kepse in die winkel</h3>
+        <p>Sterk belly band, kroon oop. Die kep bly sigbaar &mdash; jy koop wat jy sien.</p>
+      </div>
+
+      <div class="pak-cell">
+        <figure>
+          <svg viewBox="0 0 300 180" role="img" aria-label="Kep in &#8217;n beskermende mailer vir aanlyn">
+            <path d="M56,52 L244,52 L244,140 L56,140 Z" fill="#C9BDA4"/>
+            <path d="M56,52 L150,96 L244,52" fill="none" stroke="#A99C82" stroke-width="1.4"/>
+            <path d="M56,52 L244,52 L244,140 L56,140 Z" fill="none" stroke="#A99C82" stroke-width="1.4"/>
+            <path d="M92,140 C92,112 116,96 150,96 C184,96 208,112 208,140 Z" fill="none" stroke="#8E8368" stroke-width="1.2" stroke-dasharray="4 4"/>
+            <rect x="112" y="60" width="76" height="16" fill="#2E3A22"/>
+            <text x="150" y="72" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="10" letter-spacing=".6" fill="#D9CDB4">APPEL</text>
+          </svg>
+        </figure>
+        <h3>Kepse aanlyn</h3>
+        <p>Beskermende mailer wat die klep se kurwe hou. Wat by die deur uitgaan, kom so by die deur in.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== UITGANG ===================== -->
+<section class="hek-uit">
+  <div class="wrap">
+    <p class="kicker reveal">Die Veldhek</p>
+    <h2 class="display reveal" style="margin-top:1rem">Die hek staan oop.</h2>
+    <p class="steps reveal">
+      <span>Kies jou veld</span><span>Kies jou spoor</span><span>Trek aan. Gaan uit.</span>
+    </p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot-in">
+    <span class="mk">APPEL</span>
+    <span>Die Veldhek</span>
+    <span>Draerspoor &#183; Voet Foute &#183; Kopskadu &#183; Ranger Vellie</span>
+    <span style="margin-left:auto">Privaat konsep</span>
+  </div>
+</footer>
+<script>
+(function(){
+'use strict';
+var TAU = Math.PI * 2;
+
+/* ============================================================
+   1. Saadgedrewe ewekansigheid en periodieke ruis
+   ============================================================ */
+function mulberry32(a){
+  return function(){
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    var t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+/* waarderuis op 'n lattice wat om homself vou -> die veld is periodiek,
+   en daarom naatloos in albei asse */
+function makeNoise(rand, N){
+  var g = new Float32Array(N * N), i;
+  for (i = 0; i < N * N; i++) g[i] = rand();
+  function sm(t){ return t * t * (3 - 2 * t); }
+  return function(x, y){
+    var fx = x * N, fy = y * N;
+    var x0 = Math.floor(fx), y0 = Math.floor(fy);
+    var tx = sm(fx - x0), ty = sm(fy - y0);
+    x0 = ((x0 % N) + N) % N; y0 = ((y0 % N) + N) % N;
+    var x1 = (x0 + 1) % N, y1 = (y0 + 1) % N;
+    var a = g[y0 * N + x0], b = g[y0 * N + x1], c = g[y1 * N + x0], d = g[y1 * N + x1];
+    return (a * (1 - tx) + b * tx) * (1 - ty) + (c * (1 - tx) + d * tx) * ty;
+  };
+}
+
+/* ============================================================
+   2. Verborge vorms — oop, gedeeltelike kontoere.
+      Nooit 'n geslote silhoeët nie. Geen oë. Geen gesigte.
+   ============================================================ */
+function curve(n, fn){ var p = [], i; for (i = 0; i <= n; i++) p.push(fn(i / n)); return p; }
+function arcPts(cx, cy, r, a0, a1, squash, n){
+  squash = squash === undefined ? 1 : squash; n = n || 18;
+  return curve(n, function(t){ var a = a0 + (a1 - a0) * t; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r * squash]; });
+}
+var HIDDEN = {
+  kudulyn: function(){ return [
+    curve(64, function(t){ var amp = 0.018 + 0.072 * t;
+      return [0.30 + 0.16 * t + Math.sin(t * TAU * 2.35 + 0.4) * amp,
+              0.74 - 0.58 * t + Math.cos(t * TAU * 2.35) * amp * 0.22 * (1 - t)]; }),
+    curve(52, function(t){ var amp = 0.014 + 0.055 * t;
+      return [0.40 + 0.13 * t + Math.sin(t * TAU * 2.2 + 1.9) * amp,
+              0.72 - 0.50 * t + Math.cos(t * TAU * 2.2 + 1.9) * amp * 0.2]; }),
+    curve(40, function(t){ return [0.14 + 0.56 * t, 0.60 - 0.20 * Math.sin(Math.PI * t) + 0.16 * t]; }),
+    curve(20, function(t){ return [0.52 + 0.10 * t, 0.30 + 0.26 * t]; })
+  ]; },
+  ratelskadu: function(){ return [
+    curve(48, function(t){ return [0.08 + 0.78 * t, 0.40 + 0.035 * Math.sin(Math.PI * t * 1.15) - 0.02 * t]; }),
+    curve(48, function(t){ return [0.12 + 0.72 * t, 0.545 + 0.05 * Math.sin(Math.PI * t * 0.9 + 0.5) + 0.01 * t]; }),
+    arcPts(0.78, 0.52, 0.10, -0.5, 1.5, 1.15, 14),
+    arcPts(0.20, 0.50, 0.085, 2.2, 4.3, 1.05, 14)
+  ]; },
+  vyfspoor: function(half){
+    function cloven(cx, cy, s, rot){
+      function rr(a){ return [Math.cos(rot) * a[0] - Math.sin(rot) * a[1] + cx, Math.sin(rot) * a[0] + Math.cos(rot) * a[1] + cy]; }
+      return [ curve(16, function(t){ return rr([(-0.35 + 0.10 * Math.sin(Math.PI * t)) * s, (-0.5 + t) * s]); }),
+               curve(16, function(t){ return rr([( 0.35 - 0.10 * Math.sin(Math.PI * t)) * s, (-0.5 + t) * s]); }) ];
+    }
+    function pad(cx, cy, s, toes){
+      var out = [arcPts(cx, cy + 0.22 * s, 0.42 * s, 0.15, Math.PI - 0.15, 0.8, 16)], i, a;
+      for (i = 0; i < toes; i++){
+        a = -Math.PI * (0.22 + 0.56 * (i / (toes - 1)));
+        out.push(arcPts(cx + Math.cos(a) * 0.5 * s, cy + Math.sin(a) * 0.5 * s, 0.15 * s, 0, Math.PI * 1.6, 1, 12));
+      }
+      return out;
+    }
+    function lobed(cx, cy, s){ return [
+      arcPts(cx, cy, 0.40 * s, 0.2, Math.PI - 0.2, 0.7, 16),
+      arcPts(cx - 0.34 * s, cy - 0.26 * s, 0.17 * s, 0.4, Math.PI * 1.5, 1, 12),
+      arcPts(cx + 0.34 * s, cy - 0.26 * s, 0.17 * s, -0.4, Math.PI * 0.9, 1, 12),
+      arcPts(cx, cy - 0.42 * s, 0.18 * s, 0, Math.PI * 1.7, 1, 12)
+    ]; }
+    return half ? [].concat(pad(0.28, 0.68, 0.13, 4), cloven(0.70, 0.24, 0.11, 0.5), cloven(0.46, 0.46, 0.09, 2.6))
+                : [].concat(cloven(0.24, 0.26, 0.15, -0.25), pad(0.68, 0.34, 0.16, 4), lobed(0.40, 0.72, 0.17));
+  },
+  buffel: function(){ return [
+    curve(34, function(t){ return [0.50 - 0.34 * t, 0.34 + 0.20 * Math.sin(Math.PI * 0.85 * t) - 0.06 * t * t]; }),
+    curve(34, function(t){ return [0.50 + 0.34 * t, 0.34 + 0.20 * Math.sin(Math.PI * 0.85 * t) - 0.06 * t * t]; }),
+    arcPts(0.50, 0.30, 0.16, 0.25, Math.PI - 0.25, 0.55, 16),
+    arcPts(0.50, 0.78, 0.30, Math.PI + 0.35, TAU - 0.35, 0.6, 22)
+  ]; },
+  leeu: function(){ return [
+    curve(56, function(t){ var a = -Math.PI * 0.95 + Math.PI * 1.9 * t;
+      var r = 0.235 + 0.045 * Math.sin(a * 5.5) + 0.02 * Math.sin(a * 11);
+      return [0.42 + Math.cos(a) * r, 0.44 + Math.sin(a) * r * 1.06]; }),
+    arcPts(0.66, 0.62, 0.16, -1.5, 0.9, 1.2, 16),
+    curve(24, function(t){ return [0.70 + 0.24 * t, 0.70 + 0.16 * t * t]; })
+  ]; },
+  luiperd: function(){
+    var out = [], spots = [[0.20,0.24],[0.44,0.18],[0.66,0.32],[0.30,0.52],[0.56,0.60],[0.78,0.56],[0.22,0.78],[0.50,0.84]], i, s;
+    for (i = 0; i < spots.length; i++){
+      s = 0.052 + 0.028 * (((i * 7) % 5) / 5);
+      out.push(arcPts(spots[i][0], spots[i][1], s, 0.3 + i, Math.PI * 1.75 + i, 0.86, 14));
+      out.push(arcPts(spots[i][0] + s * 0.15, spots[i][1] + s * 0.1, s * 0.42, i, Math.PI * 1.5 + i, 1, 10));
+    }
+    out.push(curve(30, function(t){ return [0.86 - 0.18 * t, 0.20 + 0.52 * t + 0.10 * Math.sin(Math.PI * t)]; }));
+    return out;
+  },
+  renoster: function(){ return [
+    curve(30, function(t){ return [0.30 + 0.10 * t + 0.05 * Math.sin(Math.PI * t), 0.66 - 0.42 * t]; }),
+    arcPts(0.34, 0.70, 0.10, Math.PI * 0.1, Math.PI * 0.95, 0.7, 14),
+    curve(38, function(t){ return [0.16 + 0.68 * t, 0.52 + 0.09 * Math.sin(Math.PI * t * 1.1)]; }),
+    curve(38, function(t){ return [0.20 + 0.66 * t, 0.68 + 0.07 * Math.sin(Math.PI * t * 1.3 + 0.6)]; }),
+    curve(24, function(t){ return [0.62 + 0.22 * t, 0.24 + 0.22 * t]; })
+  ]; }
+};
+
+/* ============================================================
+   3. Vormtaal — blobbe, linte, splinters
+   ============================================================ */
+function massPts(cx, cy, r, rand, o, out){
+  var cl = o.cluster, k = cl ? Math.round(cl[0] + rand() * (cl[1] - cl[0])) : 1;
+  var x = cx, y = cy, i, rr, d, a;
+  var langs = (o.aniso || 1) > 1.9;
+  a = langs ? (o.rot || 0) + (rand() - 0.5) * 0.5 : rand() * TAU;
+  for (i = 0; i < k; i++){
+    rr = r * (i === 0 ? 1 : 0.56 + 0.40 * rand());
+    out.push(blobPts(x, y, rr, rand, o));
+    d = r * (0.32 + 0.42 * rand());
+    if (langs) d *= (o.aniso || 1) * 0.52; else a += (rand() - 0.5) * 1.5;
+    x += Math.cos(a) * d; y += Math.sin(a) * d;
+    if (!langs) a += (rand() - 0.5) * 0.9;
+  }
+  return out;
+}
+function blobPts(cx, cy, r, rand, o){
+  o = o || {};
+  var harm = o.harm || 5, amp = o.amp === undefined ? 0.28 : o.amp;
+  var aniso = o.aniso || 1, rot = o.rot || 0;
+  var K = Math.max(12, Math.min(46, Math.round(r * 0.5)));
+  var ph = [], am = [], h, i, a, rr, px, py;
+  for (h = 0; h < harm; h++){ ph.push(rand() * TAU); am.push(amp * Math.pow(0.6, h) * (0.55 + 0.9 * rand())); }
+  var ca = Math.cos(rot), sa = Math.sin(rot), pts = [];
+  for (i = 0; i < K; i++){
+    a = i / K * TAU; rr = 1;
+    for (h = 0; h < harm; h++) rr += am[h] * Math.sin(a * (h + 2) + ph[h]);
+    if (rr < 0.22) rr = 0.22;
+    px = Math.cos(a) * r * rr * aniso; py = Math.sin(a) * r * rr / aniso;
+    pts.push([cx + px * ca - py * sa, cy + px * sa + py * ca]);
+  }
+  return pts;
+}
+/* 'n lint wat 'n vloedveld volg: droë rivierbed, gras-vloei, klipstrata */
+function ribbonPts(rand, noise, W, H, o){
+  var steps = o.steps, step = o.step, x = o.x0, y = o.y0, cen = [], i, a;
+  for (i = 0; i < steps; i++){
+    cen.push([x, y]);
+    a = noise(x / W * o.freq, y / H * o.freq) * TAU * o.turn + o.bias;
+    x += Math.cos(a) * step; y += Math.sin(a) * step;
+  }
+  var left = [], right = [], p, q, pv, tx, ty, L, t, w;
+  for (i = 0; i < cen.length; i++){
+    p = cen[i]; q = cen[Math.min(i + 1, cen.length - 1)]; pv = cen[Math.max(i - 1, 0)];
+    tx = q[0] - pv[0]; ty = q[1] - pv[1];
+    L = Math.hypot(tx, ty) || 1; tx /= L; ty /= L;
+    t = i / (cen.length - 1);
+    w = o.w * (0.30 + 0.70 * Math.sin(Math.PI * Math.pow(t, 0.72))) *
+        (0.62 + 0.76 * noise(p[0] / W * 3.4 + 11, p[1] / H * 3.4 + 7));
+    left.push([p[0] - ty * w, p[1] + tx * w]);
+    right.push([p[0] + ty * w, p[1] - tx * w]);
+  }
+  return left.concat(right.reverse());
+}
+
+/* ============================================================
+   4. Naatlose uitstuur — elke vorm word by elke oorvleuelende
+      tegel-offset geteken, dus pas die rande per konstruksie
+   ============================================================ */
+function addClosed(path, pts, dx, dy){
+  var n = pts.length, i, p0, p1, p2, p3;
+  path.moveTo(pts[0][0] + dx, pts[0][1] + dy);
+  for (i = 0; i < n; i++){
+    p0 = pts[(i - 1 + n) % n]; p1 = pts[i]; p2 = pts[(i + 1) % n]; p3 = pts[(i + 2) % n];
+    path.bezierCurveTo(
+      p1[0] + (p2[0] - p0[0]) / 6 + dx, p1[1] + (p2[1] - p0[1]) / 6 + dy,
+      p2[0] - (p3[0] - p1[0]) / 6 + dx, p2[1] - (p3[1] - p1[1]) / 6 + dy,
+      p2[0] + dx, p2[1] + dy);
+  }
+  path.closePath();
+}
+function emit(path, pts, W, H){
+  var minx = 1e9, maxx = -1e9, miny = 1e9, maxy = -1e9, i, p;
+  for (i = 0; i < pts.length; i++){
+    p = pts[i];
+    if (p[0] < minx) minx = p[0]; if (p[0] > maxx) maxx = p[0];
+    if (p[1] < miny) miny = p[1]; if (p[1] > maxy) maxy = p[1];
+  }
+  /* net die skuiwe waar die vorm werklik die tegel oorvleuel — 'n binneste vorm
+     word een keer geteken, nie nege keer nie */
+  var e = 1e-9;
+  var kx0 = Math.max(-3, Math.ceil(-maxx / W + e)), kx1 = Math.min(3, Math.floor((W - minx) / W - e));
+  var ky0 = Math.max(-3, Math.ceil(-maxy / H + e)), ky1 = Math.min(3, Math.floor((H - miny) / H - e));
+  var kx, ky;
+  for (kx = kx0; kx <= kx1; kx++) for (ky = ky0; ky <= ky1; ky++) addClosed(path, pts, kx * W, ky * H);
+}
+
+/* ============================================================
+   5. Terreinprofiele — die veld bepaal die vormtaal
+   ============================================================ */
+var TERREIN = [
+  { id:'rivierbed', naam:'Droë rivierbed', kort:'Wat die water gelos het' },
+  { id:'lig',       naam:'Gebreekte lig',  kort:'Deur blare, teen middag' },
+  { id:'klip',      naam:'Klip',           kort:'Bank, gruis en pit' },
+  { id:'gras',      naam:'Gras',           kort:'Lank, teen die wind' },
+  { id:'stof',      naam:'Stof',           kort:'Wat opslaan en gaan lê' },
+  { id:'skadu',     naam:'Skadu',          kort:'Onder die boom, laat' }
+];
+/* layer 0 = basis-erosie · 1 = middelmassa · 2 = donkerste massa · 3 = interlock bo-oor */
+var TP = {
+  rivierbed:{
+    ribbons:[{n:8, steps:32,step:[24,36],w:[34,62],freq:1.6,turn:1.30,layer:1},
+             {n:11,steps:28,step:[19,30],w:[13,27],freq:2.4,turn:1.60,layer:2}],
+    blobs:[{n:16, r:[20,44],aniso:[1.3,2.2],harm:6,amp:.32,cluster:[3,5],layer:1,micro:1},
+           {n:88, r:[7,17], aniso:[1.3,2.1],harm:5,amp:.34,cluster:[1,2],layer:2,micro:1},
+           {n:48, r:[10,26],aniso:[1.2,2.0],harm:6,amp:.38,cluster:[1,2],layer:0,micro:1},
+           {n:70, r:[4,9],  aniso:[1.0,1.6],harm:4,amp:.34,layer:0,micro:1},
+           {n:46, r:[5,13], aniso:[1.3,2.1],harm:5,amp:.32,layer:3,micro:1}],
+    guide:{n:38,r:[15,36],aniso:2.1,harm:5,amp:.32,cluster:[2,3]}
+  },
+  lig:{
+    blobs:[{n:17, r:[40,84], aniso:[1.7,2.5],harm:6,amp:.30,rot:[-0.80,0.06],cluster:[3,5],layer:1},
+           {n:46, r:[14,34], aniso:[1.6,2.4],harm:5,amp:.32,rot:[-0.92,0.16],cluster:[1,2],layer:1,micro:1},
+           {n:20, r:[28,60], aniso:[1.8,2.8],harm:6,amp:.32,rot:[-0.84,0.06],cluster:[3,5],layer:2},
+           {n:104,r:[8,19],  aniso:[1.5,2.5],harm:4,amp:.34,rot:[-0.98,0.22],layer:2,micro:1},
+           {n:58, r:[11,30], aniso:[1.7,2.6],harm:5,amp:.36,rot:[-0.84,0.10],cluster:[1,2],layer:0,micro:1},
+           {n:40, r:[7,15],  aniso:[1.5,2.3],harm:4,amp:.32,rot:[-0.92,0.16],layer:3,micro:1}],
+    guide:{n:34,r:[18,44],aniso:2.0,harm:5,amp:.30,cluster:[2,3]}
+  },
+  klip:{
+    blobs:[{n:11, r:[58,110],aniso:[1.00,1.25],harm:7,amp:.28,cluster:[3,6],layer:1},
+           {n:70, r:[12,28], aniso:[1.00,1.35],harm:7,amp:.30,cluster:[1,2],layer:1,micro:1},
+           {n:13, r:[36,74], aniso:[1.00,1.30],harm:7,amp:.30,cluster:[4,7],layer:2},
+           {n:120,r:[7,17],  aniso:[1.00,1.40],harm:6,amp:.32,layer:2,micro:1},
+           {n:56, r:[9,26],  aniso:[1.00,1.30],harm:7,amp:.36,cluster:[1,2],layer:0,micro:1},
+           {n:52, r:[5,13],  aniso:[1.00,1.35],harm:6,amp:.32,layer:3,micro:1}],
+    guide:{n:32,r:[22,50],aniso:1.5,harm:6,amp:.28,cluster:[2,3]}
+  },
+  gras:{
+    blobs:[{n:34, r:[34,70], aniso:[2.2,3.2],harm:5,amp:.28,align:'flow',cluster:[3,5],layer:1},
+           {n:56, r:[16,36], aniso:[2.2,3.0],harm:4,amp:.30,align:'flow',cluster:[1,2],layer:1,micro:1},
+           {n:27, r:[24,50], aniso:[2.4,3.4],harm:5,amp:.30,align:'flow',cluster:[3,5],layer:2},
+           {n:62, r:[10,24], aniso:[2.2,3.2],harm:4,amp:.32,align:'flow',cluster:[1,2],layer:2,micro:1},
+           {n:52, r:[13,32], aniso:[2.2,3.0],harm:4,amp:.32,align:'flow',layer:0,micro:1},
+           {n:34, r:[8,20],  aniso:[2.0,2.8],harm:3,amp:.30,align:'flow',layer:3,micro:1}],
+    guide:{n:40,r:[16,38],aniso:2.4,harm:4,amp:.28,cluster:[2,3]}
+  },
+  stof:{
+    blobs:[{n:9,  r:[64,120],aniso:[1.1,1.5],harm:5,amp:.32,cluster:[3,5],layer:1},
+           {n:180,r:[5,13],  aniso:[1.0,1.7],harm:4,amp:.34,layer:1,micro:1,clump:1},
+           {n:8,  r:[40,78], aniso:[1.1,1.5],harm:5,amp:.34,cluster:[3,5],layer:2},
+           {n:250,r:[4,10],  aniso:[1.0,1.7],harm:4,amp:.34,layer:2,micro:1,clump:1},
+           {n:150,r:[4,11],  aniso:[1.0,1.6],harm:4,amp:.34,layer:0,micro:1,clump:1},
+           {n:96, r:[3,8],   aniso:[1.0,1.5],harm:3,amp:.32,layer:3,micro:1,clump:1}],
+    guide:{n:46,r:[9,22],aniso:1.8,harm:4,amp:.32,cluster:[1,2]}
+  },
+  skadu:{
+    blobs:[{n:7,  r:[96,170],aniso:[1.05,1.40],harm:4,amp:.36,cluster:[3,5],layer:1},
+           {n:44, r:[22,48], aniso:[1.10,1.60],harm:4,amp:.34,cluster:[1,2],layer:1,micro:1},
+           {n:8,  r:[58,112],aniso:[1.05,1.45],harm:4,amp:.36,cluster:[3,5],layer:2},
+           {n:64, r:[12,28], aniso:[1.10,1.70],harm:4,amp:.34,layer:2,micro:1},
+           {n:40, r:[18,46], aniso:[1.10,1.50],harm:4,amp:.38,cluster:[1,2],layer:0,micro:1},
+           {n:32, r:[9,22],  aniso:[1.10,1.55],harm:4,amp:.34,layer:3,micro:1}],
+    guide:{n:26,r:[30,70],aniso:1.7,harm:4,amp:.34,cluster:[2,3]}
+  }
+};
+
+function guidePts(guides, W, H){
+  var out = [], gi, g, i, a, b;
+  for (gi = 0; gi < guides.length; gi++){
+    g = guides[gi];
+    for (i = 0; i < g.length - 1; i++){
+      a = g[i]; b = g[i + 1];
+      out.push({ x:a[0] * W, y:a[1] * H, ang:Math.atan2((b[1] - a[1]) * H, (b[0] - a[0]) * W) });
+    }
+  }
+  return out;
+}
+function genShapes(tid, rand, noise, W, H, guides, skaal){
+  var cfg = TP[tid] || TP.klip, mik = (skaal === 'mikro');
+  var S = mik ? 0.62 : 1, MD = mik ? 0.52 : 1, MS = mik ? 1.75 : 1;
+  var L = [[], [], [], []], i, n, r, x, y, rot, tries;
+  /* dekking per laag — die basisgare moet sigbaar bly, anders word dit modder */
+  var COV = [1.35, 0.62, 0.46, 0.80];
+  function R(a, b){ return a + rand() * (b - a); }
+  (cfg.ribbons || []).forEach(function(rb){
+    for (i = 0; i < rb.n; i++){
+      L[rb.layer].push(ribbonPts(rand, noise, W, H, {
+        x0:rand() * W, y0:rand() * H, steps:rb.steps,
+        step:R(rb.step[0], rb.step[1]) * S, w:R(rb.w[0], rb.w[1]) * S,
+        freq:rb.freq, turn:rb.turn, bias:rand() * TAU }));
+    }
+  });
+  cfg.blobs.forEach(function(b){
+    n = Math.round(b.n * (b.micro ? MD : 1) * COV[b.layer]);
+    for (i = 0; i < n; i++){
+      x = rand() * W; y = rand() * H;
+      if (b.clump){ tries = 0; while (tries < 6 && noise(x / W * 2.1 + 5, y / H * 2.1 + 9) < 0.46){ x = rand() * W; y = rand() * H; tries++; } }
+      r = R(b.r[0], b.r[1]) * S * (b.micro ? MS : 1);
+      rot = b.align === 'flow' ? noise(x / W * 1.45, y / H * 1.45) * Math.PI * 0.78 + 0.30
+          : (b.rot ? R(b.rot[0], b.rot[1]) : rand() * TAU);
+      massPts(x, y, r, rand, { harm:b.harm, amp:b.amp, aniso:R(b.aniso[0], b.aniso[1]), rot:rot, cluster:b.cluster }, L[b.layer]);
+    }
+  });
+  /* verborge vorm: dieselfde kleur, net effens groter en in lyn — met gapings,
+     sodat dit eers by die tweede kyk saamtrek */
+  if (guides && guides.length && cfg.guide){
+    var gp = guidePts(guides, W, H), g = cfg.guide, k, p, nx, ny, jit;
+    n = Math.round(g.n * (mik ? 0.78 : 1.15));
+    for (i = 0; i < n; i++){
+      k = Math.floor(rand() * gp.length); p = gp[k];
+      if (noise(p.x / W * 2.4 + 31, p.y / H * 2.4 + 17) < 0.36) continue;
+      r = R(g.r[0], g.r[1]) * S;
+      nx = Math.cos(p.ang + Math.PI / 2); ny = Math.sin(p.ang + Math.PI / 2);
+      jit = (rand() - 0.5) * r * 0.55;
+      massPts(p.x + nx * jit + (rand() - 0.5) * r * 0.2,
+              p.y + ny * jit + (rand() - 0.5) * r * 0.2,
+              r, rand, { harm:g.harm, amp:g.amp, aniso:g.aniso, rot:p.ang, cluster:g.cluster }, L[2]);
+    }
+  }
+  return L;
+}
+
+/* ============================================================
+   6. Tegel-lewering — presies drie kleure, elke keer
+   ============================================================ */
+function winding(pts){
+  var a = 0, i, n = pts.length, p, q;
+  for (i = 0; i < n; i++){ p = pts[i]; q = pts[(i + 1) % n]; a += p[0] * q[1] - q[0] * p[1]; }
+  if (a < 0) pts.reverse();
+  return pts;
+}
+function drawLayer(ctx, shapes, colour, W, H){
+  if (!shapes || !shapes.length) return;
+  var p = new Path2D(), i;
+  for (i = 0; i < shapes.length; i++) emit(p, winding(shapes[i]), W, H);
+  ctx.fillStyle = colour;
+  ctx.fill(p);
+}
+function hashStr(s){ var h = 2166136261, i; for (i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+
+var tileCache = Object.create(null), tileKeys = [];
+function genTile(spoor, tid, skaal, half, px){
+  px = Math.max(48, Math.min(1600, Math.round(px)));
+  var key = spoor.id + '|' + tid + '|' + skaal + '|' + half + '|' + px;
+  if (tileCache[key]) return tileCache[key];
+  var W = 720, H = 720;
+  var seed = (spoor.seed ^ hashStr(tid) ^ (skaal === 'mikro' ? 0x9E37 : 0) ^ (half ? 0x51ED : 0)) >>> 0;
+  var rand = mulberry32(seed);
+  var noise = makeNoise(mulberry32((spoor.seed * 7 + hashStr(tid)) >>> 0), 8);
+  var guides = HIDDEN[spoor.hidden] ? HIDDEN[spoor.hidden](half) : null;
+  var L = genShapes(tid, rand, noise, W, H, guides, skaal);
+  var cv = document.createElement('canvas');
+  cv.width = px; cv.height = px;
+  var ctx = cv.getContext('2d');
+  ctx.scale(px / W, px / H);
+  var c = spoor.kleure;
+  ctx.fillStyle = c[0]; ctx.fillRect(0, 0, W, H);
+  drawLayer(ctx, L[1], c[1], W, H);
+  drawLayer(ctx, L[0], c[0], W, H);
+  drawLayer(ctx, L[2], c[2], W, H);
+  drawLayer(ctx, L[3], c[1], W, H);
+  tileCache[key] = cv; tileKeys.push(key);
+  while (tileKeys.length > 70){ delete tileCache[tileKeys.shift()]; }
+  return cv;
+}
+
+/* ============================================================
+   7. Die spore — elkeen in sy eie dier se kleurtonaliteit
+   ============================================================ */
+var SPORE = [
+  { id:'kudulyn', naam:'Kudulyn 01', hidden:'kudulyn', seed:10171, veld:'klip', beperk:false,
+    kleure:['#C7B18B','#8A7358','#3B2A1C'],
+    gare:['Droë sand','Warm taupe','Diep horingbruin'],
+    terrein:'Warm sand op die rand van ’n droë loop.',
+    eerste:'Sand en skaduwee in bande wat skuins lê.',
+    tweede:'Een band draai twee keer om homself, en ’n skouerlyn loop daaronder weg in die stof in.' },
+  { id:'ratelskadu', naam:'Ratelskadu 02', hidden:'ratelskadu', seed:20477, veld:'skadu', beperk:false,
+    kleure:['#14161A','#6E7378','#D8D2C2'],
+    gare:['Houtskoolswart','Asgrys','Vuil room'],
+    terrein:'Klipbank in die laaste lig, waar die skaduwees plat word.',
+    eerste:'Houtskool wat in as oorgaan.',
+    tweede:'Die room loop as een breë baan bo-oor iets wat laag teen die grond bly.' },
+  { id:'vyfspoor', naam:'Vyfspoor', hidden:'vyfspoor', seed:30559, veld:'gras', beperk:true,
+    kleure:['#26362A','#7A6647','#E4DCC8'],
+    gare:['Diep veldgroen','Stofbruin','Beenwit'],
+    terrein:'Vyf plekke in een veld, oor twee kouse verdeel.',
+    eerste:'Groen wat in stof oorgaan, met been wat deurbreek.',
+    tweede:'Vyf merke lê in die tekstuur weggesteek, en nie een been dra die volle stel nie.' },
+  { id:'buffel', naam:'Buffel', hidden:'buffel', seed:40639, veld:'rivierbed', beperk:false,
+    kleure:['#55595B','#121212','#4A3B2C'],
+    gare:['Donkergrys','Swart','Modderbruin'],
+    terrein:'Modder wat opgedroog en gebars het.',
+    eerste:'Swaar swart, met modder wat deur die grys breek.',
+    tweede:'Twee bane loop van die middel af weg en buig terug — ’n boog wat laag oor die skouer sak.' },
+  { id:'leeu', naam:'Leeu', hidden:'leeu', seed:50753, veld:'gras', beperk:false,
+    kleure:['#B78B4A','#7A4A22','#3A2A1B'],
+    gare:['Goudbruin','Brand-umber','Skadubruin'],
+    terrein:'Lang geel gras onder ’n kameeldoring, net waar die skaduwee begin.',
+    eerste:'Goud wat in skaduwee sak.',
+    tweede:'Een swaar, lae lyn lê anders as die gras om hom — dit buig nie saam met die wind nie.' },
+  { id:'luiperd', naam:'Luiperd', hidden:'luiperd', seed:60869, veld:'lig', beperk:false,
+    kleure:['#C09A55','#D9C9A6','#191612'],
+    gare:['Droë oker','Sand','Byna-swart'],
+    terrein:'Gebreekte lig onder ’n boom.',
+    eerste:'Oker en sand, met swart wat in kolle val.',
+    tweede:'Die kolle is oop ringe, en hulle rek waar ’n rug oor ’n tak buig.' },
+  { id:'renoster', naam:'Renoster', hidden:'renoster', seed:70981, veld:'stof', beperk:false,
+    kleure:['#A3A49E','#6B7276','#2E3336'],
+    gare:['Stofgrys','Leiklipgrys','Donker klip'],
+    terrein:'Klip, stof, en klip weer.',
+    eerste:'Grys op grys, met plate wat teen mekaar stoot.',
+    tweede:'Die plate volg een vou wat deurloop en vorentoe oplig tot waar dit dun raak.' }
+];
+var byId = {}; SPORE.forEach(function(s){ byId[s.id] = s; });
+
+var state = { spoor:'kudulyn', terrein:byId.kudulyn.veld, skaal:'makro', half:0, kyk:false };
+function huidige(){ return byId[state.spoor]; }
+
+/* ============================================================
+   8. Produkvorms
+   ============================================================ */
+var SOK_D   = 'M170,40 L330,40 C334,180 334,330 342,400 C368,440 372,488 352,520 C330,548 306,552 268,552 L98,552 C56,552 30,538 30,512 C30,486 52,470 88,466 L140,458 C162,454 172,438 172,412 Z';
+var SOK_HAK = 'M344,414 C366,446 370,488 352,518 C339,536 320,548 298,551 L288,486 C304,456 324,432 344,414 Z';
+var SOK_TOON= 'M30,512 C30,486 52,470 88,466 L112,463 L118,552 L98,552 C56,552 30,538 30,512 Z';
+var SOK_BOORD='M170,40 L330,40 C331,62 332,82 333,100 L171,100 C170,80 170,60 170,40 Z';
+var KEP_KROON = 'M198,300 C196,180 258,110 366,110 C470,110 546,176 546,300 Z';
+var KEP_KLEP  = 'M246,300 C182,304 104,318 60,342 C38,355 46,372 86,372 C156,372 220,340 246,300 Z';
+
+function patFill(ctx, tile, dpr){
+  var pat = ctx.createPattern(tile, 'repeat');
+  if (pat && pat.setTransform && typeof DOMMatrix === 'function'){
+    try { pat.setTransform(new DOMMatrix([1 / dpr, 0, 0, 1 / dpr, 0, 0])); } catch (e){}
+  }
+  return pat;
+}
+function tekenSok(ctx, spoor, half, x, y, sc, spieel){
+  var c = spoor.kleure;
+  var k = DPR * Math.abs(sc);
+  var tile = genTile(spoor, state.terrein, 'makro', half, Math.round(158 * k));
+  ctx.save();
+  ctx.translate(x, y); ctx.scale(spieel ? -sc : sc, sc);
+  if (spieel) ctx.translate(-440, 0);
+  var sok = new Path2D(SOK_D);
+  ctx.save(); ctx.clip(sok);
+  ctx.fillStyle = patFill(ctx, tile, k) || c[0];
+  ctx.fillRect(0, 0, 440, 620);
+  ctx.restore();
+  /* rib-boord, hak en toon in die derde gare — soos 'n regte jacquard-kous */
+  ctx.fillStyle = c[2];
+  ctx.fill(new Path2D(SOK_BOORD)); ctx.fill(new Path2D(SOK_HAK)); ctx.fill(new Path2D(SOK_TOON));
+  ctx.strokeStyle = c[0]; ctx.lineWidth = 2; ctx.globalAlpha = .5;
+  for (var i = 0; i < 17; i++){ ctx.beginPath(); ctx.moveTo(174 + i * 9.5, 41); ctx.lineTo(174 + i * 9.5, 99); ctx.stroke(); }
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = c[2]; ctx.lineWidth = 2.4; ctx.stroke(sok);
+  ctx.restore();
+}
+function tekenKep(ctx, spoor, x, y, sc){
+  var c = spoor.kleure, i;
+  var k = DPR * sc;
+  var tMak = genTile(spoor, state.terrein, 'makro', 0, Math.round(150 * k));
+  var tMik = genTile(spoor, state.terrein, 'mikro', 0, Math.round(92 * k));
+  ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc);
+  var kroon = new Path2D(KEP_KROON), klep = new Path2D(KEP_KLEP);
+  ctx.save(); ctx.clip(kroon);
+  ctx.fillStyle = patFill(ctx, tMik, k) || c[0]; ctx.fillRect(0, 0, 620, 440); ctx.restore();
+  ctx.save(); ctx.clip(klep);
+  ctx.fillStyle = patFill(ctx, tMak, k) || c[0]; ctx.fillRect(0, 0, 620, 440); ctx.restore();
+  ctx.strokeStyle = c[2]; ctx.lineWidth = 2.6; ctx.stroke(kroon); ctx.stroke(klep);
+  /* paneelnate — ses panele, gesien van die kant af */
+  ctx.lineWidth = 1.6; ctx.globalAlpha = .55;
+  [286, 372, 458].forEach(function(bx){
+    ctx.beginPath(); ctx.moveTo(368, 114);
+    ctx.quadraticCurveTo(bx + (370 - bx) * 0.30, 206, bx, 300); ctx.stroke();
+  });
+  ctx.globalAlpha = 1;
+  /* squatchee en oogies */
+  ctx.fillStyle = c[2]; ctx.beginPath(); ctx.arc(370, 112, 8, 0, TAU); ctx.fill();
+  ctx.globalAlpha = .6;
+  for (i = 0; i < 4; i++){ ctx.beginPath(); ctx.arc(320 + i * 34, 186 + Math.abs(i - 1.5) * 7, 3.2, 0, TAU); ctx.fill(); }
+  ctx.globalAlpha = 1;
+  /* sweetband */
+  ctx.fillStyle = c[2]; ctx.fillRect(198, 289, 348, 13);
+  /* stikselry om die klep */
+  ctx.save(); ctx.strokeStyle = c[0]; ctx.globalAlpha = .55; ctx.lineWidth = 2;
+  ctx.setLineDash([7, 6]);
+  ctx.beginPath();
+  ctx.moveTo(240, 306); ctx.bezierCurveTo(180, 312, 110, 326, 68, 348);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(236, 316); ctx.bezierCurveTo(182, 322, 120, 336, 82, 356);
+  ctx.stroke();
+  ctx.setLineDash([]); ctx.restore();
+  ctx.restore();
+}
+function tekenBand(ctx, spoor, w, h){
+  var c = spoor.kleure;
+  var tile = genTile(spoor, state.terrein, 'makro', 0, Math.round(Math.max(70, w * 0.30) * DPR));
+  var bw = w * 0.74, bh = h * 0.50, bx = (w - bw) / 2, by = (h - bh) / 2;
+  ctx.save();
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(bx, by, bw, bh, 14); else ctx.rect(bx, by, bw, bh);
+  ctx.save(); ctx.clip();
+  ctx.fillStyle = patFill(ctx, tile, DPR) || c[0]; ctx.fillRect(bx, by, bw, bh);
+  ctx.restore();
+  ctx.strokeStyle = c[2]; ctx.lineWidth = 2.4; ctx.stroke();
+  /* voublyn tussen die twee kouse */
+  ctx.strokeStyle = c[2]; ctx.globalAlpha = .45; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(bx, by + bh / 2); ctx.lineTo(bx + bw, by + bh / 2); ctx.stroke();
+  ctx.globalAlpha = 1;
+  /* die papierband */
+  var pw = bw * 0.34, px0 = w / 2 - pw / 2, ph = bh + h * 0.13, py0 = by - h * 0.065;
+  var u = pw / 164;
+  ctx.fillStyle = '#D9CDB4'; ctx.fillRect(px0, py0, pw, ph);
+  ctx.strokeStyle = '#B9AC90'; ctx.lineWidth = 1.2; ctx.strokeRect(px0 + .5, py0 + .5, pw - 1, ph - 1);
+  ctx.textAlign = 'center'; ctx.fillStyle = '#57503F';
+  ctx.font = '600 ' + (11 * u).toFixed(1) + 'px Archivo, system-ui, sans-serif';
+  ctx.fillText('WAT MAAK ONS', w / 2, py0 + ph * 0.30);
+  ctx.fillText('HIERDIE NAWEEK?', w / 2, py0 + ph * 0.30 + 15 * u);
+  ctx.font = (30 * u).toFixed(1) + 'px Anton, Impact, sans-serif';
+  ctx.fillStyle = '#1E2620'; ctx.fillText('VOET', w / 2, py0 + ph * 0.58);
+  ctx.fillStyle = '#C4500C'; ctx.fillText('FOUTE', w / 2, py0 + ph * 0.58 + 32 * u);
+  ctx.font = '600 ' + (9 * u).toFixed(1) + 'px Archivo, system-ui, sans-serif'; ctx.fillStyle = '#8A8067';
+  ctx.fillText(spoor.naam.toUpperCase(), w / 2, py0 + ph - 10 * u);
+  ctx.restore();
+}
+
+/* ============================================================
+   9. Doeke, verhoog en die tweede kyk
+   ============================================================ */
+var DPR = Math.min(2, window.devicePixelRatio || 1);
+function setupCanvas(cv, cssW, cssH){
+  var w = Math.max(1, Math.round(cssW)), h = Math.max(1, Math.round(cssH));
+  cv.width = Math.round(w * DPR); cv.height = Math.round(h * DPR);
+  var ctx = cv.getContext('2d');
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  return ctx;
+}
+var $ = function(s, r){ return (r || document).querySelector(s); };
+var $$ = function(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+var stageCv = $('#stageCanvas');
+function paintStage(){
+  var box = stageCv.parentNode, w = box.clientWidth, h = box.clientHeight;
+  if (!w || !h) return;
+  var ctx = setupCanvas(stageCv, w, h);
+  var sp = huidige();
+  var eng = w < 560;
+  var reps = state.skaal === 'makro' ? (eng ? 1.45 : 1.62) : (eng ? 3.6 : 2.9);
+  var tileCss = Math.max(w, h) / reps;
+  var tile = genTile(sp, state.terrein, state.skaal, state.half, Math.round(tileCss * DPR));
+  var pat = patFill(ctx, tile, DPR);
+  ctx.fillStyle = pat || sp.kleure[0];
+  ctx.fillRect(0, 0, w, h);
+  if (state.kyk) tekenGids(ctx, w, h, tileCss, sp);
+}
+function tekenGids(ctx, w, h, tileCss, sp){
+  var guides = HIDDEN[sp.hidden] ? HIDDEN[sp.hidden](state.half) : [];
+  if (!guides.length || tileCss < 8) return;
+  ctx.save();
+  ctx.fillStyle = 'rgba(6,8,7,.5)'; ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = '#FD802E'; ctx.lineWidth = 1.4;
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.shadowColor = 'rgba(253,128,46,.6)'; ctx.shadowBlur = 9;
+  var ox, oy, gi, g, i, X, Y;
+  for (ox = 0; ox < w + tileCss; ox += tileCss){
+    for (oy = 0; oy < h + tileCss; oy += tileCss){
+      for (gi = 0; gi < guides.length; gi++){
+        g = guides[gi]; ctx.beginPath();
+        for (i = 0; i < g.length; i++){
+          X = ox + g[i][0] * tileCss; Y = oy + g[i][1] * tileCss;
+          if (i) ctx.lineTo(X, Y); else ctx.moveTo(X, Y);
+        }
+        ctx.stroke();
+      }
+    }
+  }
+  ctx.restore();
+}
+
+/* ============================================================
+   10. DOM
+   ============================================================ */
+var hekEl = $('.veldhek'), lysEl = $('.lys-items');
+TERREIN.forEach(function(t){
+  var b = document.createElement('button');
+  b.type = 'button'; b.className = 'hek-lat'; b.dataset.terrein = t.id;
+  b.setAttribute('aria-pressed', 'false');
+  b.innerHTML = t.naam + '<small></small>';
+  b.querySelector('small').textContent = t.kort;
+  hekEl.appendChild(b);
+});
+SPORE.forEach(function(s){
+  var b = document.createElement('button');
+  b.type = 'button'; b.className = 'spoor-item'; b.dataset.spoor = s.id;
+  b.setAttribute('aria-pressed', 'false');
+  var cv = document.createElement('canvas'); cv.className = 'sw'; cv.setAttribute('aria-hidden', 'true');
+  var box = document.createElement('span');
+  box.innerHTML = '<span class="nm"></span><span class="tr"></span>' + (s.beperk ? '<span class="beperk">Beperk</span>' : '');
+  box.querySelector('.nm').textContent = s.naam;
+  box.querySelector('.tr').textContent = s.terrein;
+  b.appendChild(cv); b.appendChild(box);
+  lysEl.appendChild(b);
+});
+
+function verfSwatches(){
+  $$('.spoor-item').forEach(function(b){
+    var sp = byId[b.dataset.spoor], cv = b.querySelector('canvas');
+    var r = cv.getBoundingClientRect();
+    var size = Math.max(36, Math.round(r.width || 44));
+    var ctx = setupCanvas(cv, size, size);
+    var z = 2.7, big = Math.round(size * z * DPR);
+    var tile = genTile(sp, state.terrein, 'makro', 0, big);
+    var off = -(size * z - size) / 2;
+    ctx.drawImage(tile, off, off, size * z, size * z);
+  });
+}
+function stelInfo(){
+  var sp = huidige();
+  $('#infoNaam').textContent = sp.naam;
+  $('#infoTerrein').textContent = sp.terrein;
+  $('#infoEerste').textContent = sp.eerste;
+  $('#infoTweede').textContent = sp.tweede;
+  var rows = $('#knitRows'); rows.innerHTML = '';
+  sp.kleure.forEach(function(hex, i){
+    var row = document.createElement('div'); row.className = 'knit-row';
+    row.innerHTML = '<span class="knit-sw"></span><span class="knit-nm"></span><span class="knit-hex"></span>';
+    row.querySelector('.knit-sw').style.background = hex;
+    row.querySelector('.knit-nm').textContent = sp.gare[i];
+    row.querySelector('.knit-hex').textContent = hex.toUpperCase();
+    rows.appendChild(row);
+  });
+  $('#kousSwap').hidden = sp.id !== 'vyfspoor';
+  $$('.spoor-item').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.spoor === state.spoor)); });
+  $$('.hek-lat').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.terrein === state.terrein)); });
+  $$('[data-skaal]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.skaal === state.skaal)); });
+  $$('[data-helfte]').forEach(function(b){ b.setAttribute('aria-pressed', String(+b.dataset.helfte === state.half)); });
+  $('#kykBtn').setAttribute('aria-pressed', String(state.kyk));
+  $('#kykNote').innerHTML = state.kyk
+    ? 'Die oranje lyn is <b>net op die skerm</b> — dit wys wat die massas al die tyd gedoen het. Die brei bly drie kleure.'
+    : '<b>Makro</b> wys die terrein soos dit op die been sit. <b>Mikro</b> wys dit soos die naald dit brei. Kyk weer, stadiger.';
+}
+
+var mockKous = $('#mockKous'), mockKep = $('#mockKep'), mockBand = $('#mockBand'),
+    sokPaar = $('#sokPaar'), kepGroot = $('#kepGroot');
+function verfMockups(){
+  var sp = huidige(), r, ctx, sc;
+  if (mockKous && mockKous.clientWidth){
+    r = mockKous.getBoundingClientRect(); ctx = setupCanvas(mockKous, r.width, r.height);
+    sc = Math.min(r.width / 480, r.height / 660);
+    tekenSok(ctx, sp, state.half, (r.width - 440 * sc) / 2, (r.height - 620 * sc) / 2, sc, false);
+  }
+  if (mockKep && mockKep.clientWidth){
+    r = mockKep.getBoundingClientRect(); ctx = setupCanvas(mockKep, r.width, r.height);
+    sc = Math.min(r.width / 600, r.height / 400);
+    tekenKep(ctx, sp, (r.width - 620 * sc) / 2, (r.height - 440 * sc) / 2 + 20 * sc, sc);
+  }
+  if (mockBand && mockBand.clientWidth){
+    r = mockBand.getBoundingClientRect(); ctx = setupCanvas(mockBand, r.width, r.height);
+    tekenBand(ctx, sp, r.width, r.height);
+  }
+  if (sokPaar && sokPaar.clientWidth){
+    r = sokPaar.getBoundingClientRect(); ctx = setupCanvas(sokPaar, r.width, r.height);
+    sc = Math.min(r.width / 900, r.height / 660);
+    var yy = (r.height - 620 * sc) / 2;
+    tekenSok(ctx, sp, 0, r.width / 2 - 470 * sc, yy, sc, false);
+    tekenSok(ctx, sp, sp.id === 'vyfspoor' ? 1 : 0, r.width / 2 + 30 * sc, yy, sc, true);
+  }
+  if (kepGroot && kepGroot.clientWidth){
+    r = kepGroot.getBoundingClientRect(); ctx = setupCanvas(kepGroot, r.width, r.height);
+    sc = Math.min(r.width / 640, r.height / 420);
+    tekenKep(ctx, sp, (r.width - 620 * sc) / 2, (r.height - 440 * sc) / 2 + 24 * sc, sc);
+  }
+}
+
+var pending = false;
+function verfAlles(){
+  if (pending) return;
+  pending = true;
+  requestAnimationFrame(function(){
+    pending = false;
+    paintStage();
+    requestAnimationFrame(function(){ verfSwatches(); verfMockups(); });
+  });
+}
+
+/* ============================================================
+   11. Gebeure
+   ============================================================ */
+hekEl.addEventListener('click', function(e){
+  var b = e.target.closest('.hek-lat'); if (!b) return;
+  state.terrein = b.dataset.terrein; stelInfo(); verfAlles();
+});
+lysEl.addEventListener('click', function(e){
+  var b = e.target.closest('.spoor-item'); if (!b) return;
+  state.spoor = b.dataset.spoor;
+  state.terrein = byId[state.spoor].veld;
+  state.half = 0;
+  stelInfo(); verfAlles();
+  if (window.matchMedia('(max-width:860px)').matches){
+    b.scrollIntoView({ behavior:'smooth', block:'nearest', inline:'center' });
+  }
+});
+$$('[data-skaal]').forEach(function(b){
+  b.addEventListener('click', function(){ state.skaal = b.dataset.skaal; stelInfo(); verfAlles(); });
+});
+$$('[data-helfte]').forEach(function(b){
+  b.addEventListener('click', function(){ state.half = +b.dataset.helfte; stelInfo(); verfAlles(); });
+});
+$('#kykBtn').addEventListener('click', function(){ state.kyk = !state.kyk; stelInfo(); paintStage(); });
+
+/* pyltjies loop deur die relings — die hek en die spoorlys werk soos 'n radiogroep */
+function pylBeheer(houer, kies, sel){
+  houer.addEventListener('keydown', function(e){
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' && e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+    var knoppe = $$(sel, houer), i = knoppe.indexOf(document.activeElement);
+    if (i < 0) return;
+    e.preventDefault();
+    var stap = (e.key === 'ArrowRight' || e.key === 'ArrowDown') ? 1 : -1;
+    var volg = knoppe[(i + stap + knoppe.length) % knoppe.length];
+    volg.focus(); kies(volg);
+  });
+}
+pylBeheer(hekEl, function(b){ state.terrein = b.dataset.terrein; stelInfo(); verfAlles(); }, '.hek-lat');
+pylBeheer(lysEl, function(b){
+  state.spoor = b.dataset.spoor; state.terrein = byId[state.spoor].veld; state.half = 0;
+  stelInfo(); verfAlles();
+}, '.spoor-item');
+
+/* ============================================================
+   12. Woordmerk pas homself — die vorm volg die letters, nie andersom
+   ============================================================ */
+function pasWoordmerk(){
+  var svg = $('.wordmark'); if (!svg) return;
+  var t = svg.querySelector('text'); if (!t) return;
+  try {
+    var fs = parseFloat(getComputedStyle(t).fontSize) || 100;
+    var basis = parseFloat(t.getAttribute('y')) || 0;
+    var x0, y0, w, h;
+    var c = document.createElement('canvas').getContext('2d');
+    c.font = getComputedStyle(t).fontWeight + ' ' + fs + 'px ' + getComputedStyle(t).fontFamily;
+    var m = c.measureText(t.textContent);
+    if (m && m.actualBoundingBoxAscent !== undefined && m.actualBoundingBoxAscent > 0){
+      /* die ink-kas, nie die font se reëlkas nie — anders kry die merk 'n hoë leë rand */
+      x0 = -(m.actualBoundingBoxLeft || 0);
+      w  = (m.actualBoundingBoxRight !== undefined ? m.actualBoundingBoxRight : m.width) + (m.actualBoundingBoxLeft || 0);
+      y0 = basis - m.actualBoundingBoxAscent;
+      h  = m.actualBoundingBoxAscent + Math.max(0, m.actualBoundingBoxDescent || 0);
+    } else if (t.getBBox) {
+      var b = t.getBBox(); if (!b.width) return;
+      x0 = b.x; y0 = b.y; w = b.width; h = b.height;
+    } else return;
+    if (!w || !h) return;
+    var padX = h * 0.05, padY = h * 0.10;
+    svg.setAttribute('viewBox', (x0 - padX).toFixed(1) + ' ' + (y0 - padY).toFixed(1) + ' ' +
+      (w + padX * 2).toFixed(1) + ' ' + (h + padY * 2).toFixed(1));
+  } catch (e){}
+}
+
+/* ============================================================
+   13. Hero-veld — een groot makro-aansig, een keer gebou
+   ============================================================ */
+function verfHero(){
+  var cv = $('#heroCanvas'); if (!cv) return;
+  var w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
+  var ctx = setupCanvas(cv, w, h);
+  var sp = byId.kudulyn;
+  var tileCss = Math.max(w, h) / 2.35;
+  var tile = genTile(sp, 'skadu', 'makro', 0, Math.round(Math.min(1200, tileCss * DPR)));
+  var pat = patFill(ctx, tile, DPR);
+  ctx.fillStyle = pat || sp.kleure[0];
+  ctx.fillRect(0, 0, w, h);
+}
+
+/* ============================================================
+   14. Onthulling en aanvang
+   ============================================================ */
+(function(){
+  if (!('IntersectionObserver' in window)){ $$('.reveal').forEach(function(el){ el.classList.add('in'); }); return; }
+  var io = new IntersectionObserver(function(rows){
+    rows.forEach(function(r){ if (r.isIntersecting){ r.target.classList.add('in'); io.unobserve(r.target); } });
+  }, { rootMargin:'0px 0px -8% 0px', threshold:0.06 });
+  $$('.reveal').forEach(function(el, i){ el.style.transitionDelay = Math.min(i % 4, 3) * 60 + 'ms'; io.observe(el); });
+})();
+
+var resizeTimer;
+window.addEventListener('resize', function(){
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(function(){
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    verfHero(); verfAlles(); pasWoordmerk();
+  }, 180);
+}, { passive:true });
+
+stelInfo();
+verfHero();
+verfAlles();
+pasWoordmerk();
+if (document.fonts && document.fonts.ready){
+  document.fonts.ready.then(function(){ pasWoordmerk(); verfMockups(); });
+}
+})();
+</script>
