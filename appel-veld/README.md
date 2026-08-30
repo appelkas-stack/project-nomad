@@ -27,6 +27,10 @@ Die koopreis is nie kopie op 'n bladsy nie — dit **is** die koppelvlak:
 | **Kies jou spoor** | Sewe DRAERSPOOR-patrone, elk in sy dier se eie kleurtonaliteit. |
 | **Trek aan. Gaan uit.** | Kous, kep en papierband word regstreeks met die gekose patroon gevul. |
 
+KOPSKADU is 'n **trucker**: die voorpanele en die klep dra die spoor, die
+agterpanele is gaas in die donkerste gare, en die APPEL-merk sit op 'n
+seshoekige patch.
+
 ---
 
 ## DRAERSPOOR — die patroonenjin
@@ -74,8 +78,10 @@ VYFSPOOR loop as 'n paar: drie merke op die een kous, twee op die ander. Die
 
 ## Ranger vellie × Jim Green
 
-Plat-vektor sy-aansig. Room-khaki bo-leer, olyfgroen APPEL-merk met helder oranje
-skadulyne (die misdruk is doelbewus), en sunburst-oranje stiksel.
+Plat-vektor sy-aansig van 'n **enkelhoë ryg-stewel** — nie 'n lae skoen nie.
+Room-khaki bo-leer, olyfgroen kraagbinding, die APPEL-merk in olyf met helder
+oranje skadulyne (die misdruk is doelbewus), sunburst-oranje stiksel en veters,
+en 'n geblokte rubbersool.
 
 Die afdeling is as **prototipe** gemerk. Daar is doelbewus **geen** bewerings oor
 beskikbaarheid, prys, materiaalprestasie of vennootskapsvoorwaardes nie — net
@@ -90,10 +96,14 @@ ontwerpbedoeling.
   gasheer-grond hou.
 * **Roet #0A0C0B, been #EBE4D4, sand #C9B48B, veldgroen #1B2A21, leiklip #233D4C.**
   Ember **#FD802E** is 'n haarlyn, 'n stiksel, een woord — nooit 'n vlak nie.
-* **Anton** (growwe woordmerk, via `feTurbulence` + `feDisplacementMap`),
-  **Instrument Serif** (redaksionele stem), **Archivo** (lyf en koppelvlak).
-* Die woordmerk sny homself op die **ink-kas** (`measureText`), nie op die font se
-  reëlkas nie, sodat daar geen leë rand bo-oor die letters is nie.
+* **Die egte APPEL-woordmerk**, nie 'n fontnabootsing nie. Die bron-JPEG is
+  verwerk tot twee bates: 'n groot RGBA-PNG (been-uitknip-letters, donker
+  verweerde ink, deursigtige agtergrond) vir die hero, en 'n klein alfa-masker
+  van net die lettervorms wat oral elders as `<use href="#appelMerk">` met
+  `feFlood`-tinte hergebruik word — nav, vellie, boks en mailer. Die
+  agtergrond is met 'n verseëlde vloedvul verwyder sodat die verweerde
+  tekstuur nie na binne lek nie.
+* **Instrument Serif** (redaksionele stem) en **Archivo** (lyf en koppelvlak).
 
 ## Mobiel
 
