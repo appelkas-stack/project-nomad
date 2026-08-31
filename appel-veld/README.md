@@ -144,7 +144,66 @@ ontwerpbedoeling.
 * **Fotografie teenoor tekening.** Waar die bladsy 'n regte produk moet wys, wys
   dit 'n foto. Waar dit 'n *stelsel* moet verduidelik — hoe die band vou, hoe die
   buikband sit — bly dit 'n diagram, want 'n diagram sê dit duideliker.
-* **Instrument Serif** (redaksionele stem) en **Archivo** (lyf en koppelvlak).
+
+---
+
+## Tipografie — VELDBOEK
+
+Twee families, drie woff2-lêers, 92.5 kB latyn. Dit vervang Anton + Instrument
+Serif + Archivo se ses lêers en 162.7 kB.
+
+Die reël, in een sin:
+
+> Die **merk** besit ornament, hoofletters en maksimum ink.
+> **Fraunces** besit sinsvorm en gaan nooit bo 700 nie.
+> **Archivo** besit elke hoofletter op die blad — altyd klein, altyd gespasieer.
+
+| Rol | Gesig |
+|---|---|
+| Hero-antwoord | Fraunces 700, sinsvorm |
+| Alle afdelingskoppe, sluitreël | Fraunces 600, sinsvorm |
+| Redaksionele stem (vraag, aanhaling, terreinreël, telwoorde) | Fraunces kursief 500 |
+| Alles anders — lyf, etikette, knoppies, nav, spesifikasies | Archivo 400/500/600 |
+
+**Waarom Fraunces.** Die werklike woordmerk is 'n swaar, verweerde
+hand-geletterde showcard-kapitaal — vet gehakte serifs, balterminale, bolvormige
+komme. Dit is Windsor/Cooper-gebied, en Fraunces is 'n egte familielid daarvan
+eerder as 'n bewering daaroor. Anton was 'n gratis Impact-kloon: die swakste
+skakel op 'n blad wat andersins duur probeer lyk.
+
+**Waarom sinsvorm.** Swaar hoofletters langs 'n merk wat self effektief
+hoofletters is, is presies wat die ou hero na twee maatskappye laat lyk het.
+
+**Wat gepen is en hoekom.** `opsz` is op 72 gepen en `SOFT`/`WONK` op 0. Fraunces
+se `WONK`-verstek is 1.0 — die herkenbare skewe tekening is wat jy *per ongeluk*
+kry. Hier kan dit glad nie aangeskakel word nie, wat die anti-pastiche-beheer is.
+Die kursief is 'n gepende statiese snit (`opsz 24 / wght 500`) sonder `fvar`.
+
+**Een reëlhoogte in plaas van vyf.** `--lead-display:1.02` vervang .84/.90/.92/
+.95/.98. Fraunces 600 se ink bots onder .9885em, so 1.02 gee 0.0315em speling.
+
+> **Reël vir toekomstige kopie:** 'n beklemtoonde **hoofletter** (Ê Ë Ô Û Á) reik
+> tot .8942em bo die basislyn. Sit een in 'n vertoonstring en `--lead-display`
+> moet 1.15 word. Geen huidige vertoonstring het een nie.
+
+**Wat dit reggemaak het.** Die sluitreël, "Die hek staan oop.", het by 390px oor
+twee reëls gewikkel en teen 'n reëlhoogte onder Anton se botspunt gebots. Dit meet
+nou 331px in 353.2px en pas op **een** reël. Lopende sinne wat by die
+UI-etiketgrootte gesit het (11.6px op mobiel) is na `--step-s` (14.06px) geskuif.
+`--taupe-dim` was #5E5B51 = 2.89:1 op die grond, onder selfs die 3:1-vloer vir
+groot teks; dit is nou #8A8474 = 5.26:1.
+
+**Die versteekte val.** Drie SVG-`<text>`-nodes en een `ctx.font` het die familie
+as 'n *aanbiedingsattribuut* hardgekodeer (`font-family="Anton, Impact,
+sans-serif"`), waar geen CSS-veranderlike bykom nie. Laat val Anton uit die
+skakel sonder om dié vier te verander, en die hangkaartjie en die buikband — op
+die produkkunswerk self — word in letterlike Impact geteken.
+
+**Wat om dop te hou.** Fraunces is modieus; dit sal vinniger dateer as 'n neutrale
+gesig. Literata 600 is die lewende alternatief as dit ooit so voel. En die koppe
+verloor kaphoogte: Anton se kap is .8594em teen Fraunces se .7000em, so by
+dieselfde puntgrootte lyk hulle kleiner. As die gehegtheid aan Anton eintlik 'n
+gehegtheid aan blote grootte was, sal dit soos 'n terugtrek lees.
 
 ## Mobiel
 
