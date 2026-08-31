@@ -1,19 +1,29 @@
 # APPEL — DIE VELDHEK
 
 Privaat webwinkel-konsep vir APPEL, premium Suid-Afrikaanse veldgoed.
-Een selfstandige bladsy, geen bou-stap nodig, geen eksterne bates behalwe Google Fonts.
+Een selfstandige bladsy. Buiten Google Fonts is daar geen eksterne bates nie —
+die foto's word tydens die bou as data-URI's ingebed.
 
 ```
 appel-veld/
 ├── appel-veld.html   ← die bron. Geen <html>/<head>/<body>-omhulsel nie.
-├── index.html        ← gegenereer: dieselfde bladsy met 'n volledige dokument-omhulsel
-├── build.js          ← node build.js  → skryf index.html
+├── beelde/           ← die foto's: elk 'n .webp plus 'n .webp.b64-sylêer
+├── artifact.html     ← gegenereer: liggaam-alleen, met die foto's ingebed
+├── index.html        ← gegenereer: dieselfde, met 'n volledige dokument-omhulsel
+├── build.js          ← node build.js  → skryf albei
 └── README.md
 ```
 
-Redigeer **`appel-veld.html`** en loop `node build.js`. Open dan `index.html`.
-Die bron word sonder omhulsel geskryf sodat dieselfde lêer direk as 'n Artifact
-gepubliseer kan word.
+Redigeer **`appel-veld.html`** en loop `node build.js`.
+
+* Open **`index.html`** om dit plaaslik te sien.
+* Publiseer **`artifact.html`** as 'n Artifact — die Artifact-omhulsel voeg self
+  die dokumentskelet by, daarom moet daardie lêer liggaam-alleen bly.
+
+Die bron self bevat geen base64 nie. `build.js` lees `beelde/*.webp.b64` en spuit
+dit by die `<!--BEELDE-->`-merker in as CSS-veranderlikes (`--b-hero`,
+`--b-terrein`, `--b-produkte`, `--b-hek`), sodat die bron leesbaar bly en 'n diff
+nie een reël van 90 kB is nie.
 
 ---
 
@@ -76,12 +86,40 @@ VYFSPOOR loop as 'n paar: drie merke op die een kous, twee op die ander. Die
 
 ---
 
+## Fotografie
+
+Twee sprite-velle en twee los beelde dra al die foto's:
+
+| Bate | Inhoud |
+|---|---|
+| `hero.webp` | bosveld teen laaste lig, agter die gegenereerde camo in die hero |
+| `terrein.webp` | 6 plate van 200×150 — rivierbed, gebroke lig, klip, gras, stof, skadu |
+| `produkte.webp` | 8 selle: vellie (groot), kep, sokkies, vellie-paar, breimakro, papierband, boks, veldhek |
+| `hek.webp` | die veldhek op sy eie |
+
+Die velle word met `background-position` uitgesny (`.p-*` en `.t-*`). Die uitgang
+kry sy **eie** beeld eerder as 'n sel uit die vel: 'n vaste sprite-skaal kan nie
+'n blok van enige verhouding dek nie, en dan lek die buursel in.
+
+### Die merk bo-op die foto
+
+Die produkfoto's is doelbewus met **leë** leerlappe, leë papier en 'n leë kaart
+gemaak. Die werklike APPEL-woordmerk word daarna as `<use href="#appelMerk">`
+bo-oor gelê en per foto in persentasies gepositioneer (`.m-vellie`, `.m-kep`,
+`.m-band`, `.m-boks`). Die alternatief — letters aanvaar wat 'n beeldmodel geraai
+het — sou die een ding verniel wat die handelsmerk werklik besit.
+
+Elke merk-houer (`.merk-hou`) sluit die foto presies in, sodat daardie
+persentasies teen die foto meet en nie teen 'n paneel met opvulling nie.
+
+---
+
 ## Ranger vellie × Jim Green
 
-Plat-vektor sy-aansig van 'n **enkelhoë ryg-stewel** — nie 'n lae skoen nie.
-Room-khaki bo-leer, olyfgroen kraagbinding, die APPEL-merk in olyf met helder
-oranje skadulyne (die misdruk is doelbewus), sunburst-oranje stiksel en veters,
-en 'n geblokte rubbersool.
+Foto van 'n **enkelhoë ryg-stewel** in room-khaki ruwe-kant-buite suede, met
+sunburst-oranje stiksel en veters. Die APPEL-merk word in olyf op die ovaal
+leerlap gelê, met helder oranje skadulyne daaragter — dieselfde oranje as die
+stiksel.
 
 Die afdeling is as **prototipe** gemerk. Daar is doelbewus **geen** bewerings oor
 beskikbaarheid, prys, materiaalprestasie of vennootskapsvoorwaardes nie — net
@@ -103,6 +141,9 @@ ontwerpbedoeling.
   `feFlood`-tinte hergebruik word — nav, vellie, boks en mailer. Die
   agtergrond is met 'n verseëlde vloedvul verwyder sodat die verweerde
   tekstuur nie na binne lek nie.
+* **Fotografie teenoor tekening.** Waar die bladsy 'n regte produk moet wys, wys
+  dit 'n foto. Waar dit 'n *stelsel* moet verduidelik — hoe die band vou, hoe die
+  buikband sit — bly dit 'n diagram, want 'n diagram sê dit duideliker.
 * **Instrument Serif** (redaksionele stem) en **Archivo** (lyf en koppelvlak).
 
 ## Mobiel
@@ -111,6 +152,10 @@ Onder 860 px word die spoor-afdeling herrangskik na **verhoog → veldrail →
 spoorrail → inligting**, met horisontale snap-relings in plaas van drie lang
 blokke onder mekaar. Die relings kry `min-width:0` sodat hulle nie die rooster
 oopdruk nie.
+
+Die terreinstrook doen dieselfde: onder 900 px word die ses plate 'n
+snap-rolbaan van 44vw-tegels eerder as ses toe knypies. Die fotoparings val na
+een kolom onder 760 px.
 
 ## Wat die bladsy nie doen nie
 
