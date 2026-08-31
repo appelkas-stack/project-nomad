@@ -3,6 +3,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
 
+<!--BEELDE-->
+
 <style>
 /* ============================================================
    APPEL — DIE VELDHEK
@@ -538,6 +540,143 @@ footer{border-top:1px solid var(--line);background:var(--soot-2);padding-block:1
 }
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 </style>
+
+<style>
+/* ============================================================
+   BEELDE — die fotografiese laag
+   Twee sprite-velle dra al die foto's. Een versoek elk, en elke
+   seltjie word met background-position uitgesny. Die veranderlikes
+   --b-hero / --b-terrein / --b-produkte word deur build.js ingespuit.
+   ============================================================ */
+
+/* --- gedeelde raam ------------------------------------------------- */
+.foto{
+  position:relative;overflow:hidden;
+  background-color:var(--soot-3);
+  background-repeat:no-repeat;
+  border:1px solid var(--line);
+  border-radius:2px;
+}
+/* die blad se korrel lê reeds vas oor alles heen (body::after); hier net 'n
+   sagte binnevignet sodat die foto in die donker grond sit en nie bo-op dryf nie */
+.foto::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  box-shadow:inset 0 0 0 1px rgba(235,228,212,.05),
+             inset 0 -40px 60px -40px rgba(10,12,11,.85);
+}
+
+/* --- produkte-vel: 1080x1080, selle soos hieronder ----------------- */
+.p-vel{background-image:var(--b-produkte)}
+/* vellie-enkel 720x540 by (0,0) — die groot een */
+.p-vellie   {aspect-ratio:4/3;  background-size:150% 200%;  background-position:0 0}
+/* kep 360x270 by (720,0) */
+.p-kep      {aspect-ratio:4/3;  background-size:300% 400%;  background-position:100% 0}
+/* sokkies 360x270 by (720,270) */
+.p-sokkies  {aspect-ratio:4/3;  background-size:300% 400%;  background-position:100% 33.3333%}
+/* vellie-paar 360x270 by (0,540) */
+.p-paar     {aspect-ratio:4/3;  background-size:300% 400%;  background-position:0 66.6667%}
+/* brei-makro 360x270 by (360,540) */
+.p-brei     {aspect-ratio:4/3;  background-size:300% 400%;  background-position:50% 66.6667%}
+/* papierband 360x270 by (720,540) */
+.p-band     {aspect-ratio:4/3;  background-size:300% 400%;  background-position:100% 66.6667%}
+/* naweekboks 360x270 by (0,810) */
+.p-boks     {aspect-ratio:4/3;  background-size:300% 400%;  background-position:0 100%}
+/* veldhek 720x270 by (360,810) — wye seltjie */
+.p-hek      {aspect-ratio:8/3;  background-size:150% 400%;  background-position:66.6667% 100%}
+
+/* --- terrein-vel: 600x300, ses 200x150 plate ---------------------- */
+.t-vel{background-image:var(--b-terrein);background-size:300% 200%;aspect-ratio:4/3}
+.t-rivierbed{background-position:0 0}
+.t-lig      {background-position:50% 0}
+.t-klip     {background-position:100% 0}
+.t-gras     {background-position:0 100%}
+.t-stof     {background-position:50% 100%}
+.t-skadu    {background-position:100% 100%}
+
+/* ============================================================
+   Die APPEL-merk bo-op 'n foto
+   Die foto's is doelbewus met leë leerlappe en leë papier gemaak,
+   sodat die werklike woordmerk hier bo-oor kom in plaas van
+   letters wat 'n beeldmodel geraai het.
+   ============================================================ */
+/* die houer sluit die foto presies in, sodat die persentasies hieronder teen die
+   foto self meet en nie teen 'n paneel met opvulling of 'n byskrif nie */
+.merk-hou{position:relative;line-height:0}
+.merk-op{position:absolute;pointer-events:none;line-height:0;z-index:2}
+.merk-op svg{display:block;width:100%;height:auto}
+
+/* --- terreinstrook in DRAERSPOOR ---------------------------------- */
+.terrein{
+  display:grid;gap:.7rem;
+  grid-template-columns:repeat(6,1fr);
+  margin-top:clamp(1.4rem,3vw,2.4rem);
+}
+.terrein figure{margin:0;min-width:0}
+.terrein figcaption{
+  margin-top:.5rem;font-size:.64rem;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--taupe);
+}
+@media (max-width:900px){
+  /* mobiel: 'n rol-baan eerder as ses toe knypies */
+  .terrein{
+    grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:44vw;
+    overflow-x:auto;overscroll-behavior-inline:contain;
+    scroll-snap-type:x mandatory;padding-bottom:.5rem;
+    scrollbar-width:thin;
+  }
+  .terrein figure{scroll-snap-align:start}
+}
+
+/* --- fotoparings binne 'n afdeling -------------------------------- */
+.foto-paar{display:grid;gap:var(--gutter);grid-template-columns:1fr 1fr;align-items:start}
+@media (max-width:760px){.foto-paar{grid-template-columns:1fr}}
+.foto-byskrif{
+  margin:.7rem 0 0;font-size:var(--step--1);color:var(--taupe);max-width:46ch;
+}
+
+/* --- hero-foto agter die gegenereerde veld ------------------------ */
+.hero-foto{
+  position:absolute;inset:0;z-index:0;
+  background-image:var(--b-hero);
+  background-size:cover;background-position:50% 42%;
+  /* die foto dra die diepte; die doek bo-op dra die spoor */
+  filter:saturate(.72) contrast(1.04) brightness(.52);
+}
+/* die doek se z-index en deursigtigheid moet die #id-reël hierbo klop, daarom
+   die .hero-voorvoegsel: die foto dra die diepte, die spoor lê daaroor */
+.hero #heroCanvas{z-index:1;opacity:.6}
+.hero-veil{z-index:2}
+.hero-in{position:relative;z-index:3}
+
+/* --- die merk op elke leë lap / papier ---------------------------- */
+/* ovaal leerlap op die vellie se kwartier */
+.m-vellie .merk-op{left:33.7%;top:38.3%;width:9%;transform:rotate(-2deg)}
+/* sekskantige leerlap voor op die kep */
+.m-kep    .merk-op{left:39.1%;top:45.4%;width:11%;transform:rotate(-1.5deg)}
+/* die leë papierband om die enkelpaar */
+.m-band   .merk-op{left:38.0%;top:46.0%;width:19.5%;transform:rotate(-14deg)}
+/* tonaal op die boks se deksel — olyf op olyf, soos 'n blinddruk */
+.m-boks   .merk-op{left:22.0%;top:45.5%;width:16.5%}
+.vellie-paar-wrap{margin-top:var(--gutter)}
+
+/* --- uitgang: die werklike veldhek -------------------------------- */
+/* eie beeld, nie 'n sel uit die vel nie: 'n vaste sprite-skaal kan nie 'n blok
+   van enige verhouding dek nie, en dan lek die buurman se sel in */
+.hek-foto{
+  position:absolute;inset:0;z-index:0;
+  background-image:var(--b-hek);
+  background-size:cover;background-position:50% 58%;
+  filter:saturate(.72) brightness(.44);
+}
+.hek-uit{position:relative;isolation:isolate;overflow:hidden}
+/* net die inhoud word gelig — nie .hek-foto en .hek-sluier nie, want dié twee
+   moet absoluut bly lê */
+.hek-uit > .wrap{position:relative;z-index:2}
+.hek-sluier{
+  position:absolute;inset:0;z-index:1;
+  background:linear-gradient(to bottom,var(--soot) 0%,color-mix(in srgb,var(--soot) 55%,transparent) 38%,color-mix(in srgb,var(--soot) 88%,transparent) 100%);
+}
+</style>
 <!-- ===== die APPEL-merk, een keer gelaai en oral hergebruik ===== -->
 <svg width="0" height="0" aria-hidden="true" style="position:absolute" focusable="false">
   <defs>
@@ -567,6 +706,7 @@ footer{border-top:1px solid var(--line);background:var(--soot-2);padding-block:1
 
 <!-- ===================== HERO ===================== -->
 <section class="hero" id="bo">
+  <div class="hero-foto" aria-hidden="true"></div>
   <canvas id="heroCanvas" aria-hidden="true"></canvas>
   <div class="hero-veil"></div>
   <div class="hero-in">
@@ -688,6 +828,25 @@ footer{border-top:1px solid var(--line);background:var(--soot-2);padding-block:1
       </div>
 
     </div>
+
+    <!-- ===== waar die spore vandaan kom ===== -->
+    <div class="reveal" style="margin-top:clamp(2rem,5vw,4rem)">
+      <p class="kicker">Waar dit vandaan kom</p>
+      <p class="body-copy" style="max-width:66ch;margin-top:.7rem">
+        Elke spoor begin by die grond self &mdash; nie by &#8217;n dierprent nie. Die ses plate hieronder
+        is die terrein waaruit die patrone geteken word: die rand van &#8217;n droë rivierbedding, gebroke
+        lig deur doringkroon, klip met korsmos, winter se gras, stof in &#8217;n laat straal, en die
+        lang skadulyne teen sononder.
+      </p>
+      <div class="terrein">
+        <figure><div class="foto t-vel t-rivierbed" role="img" aria-label="Droë rivierbedding: gekraakte sand en gerolde klippe"></div><figcaption>Rivierbedding</figcaption></figure>
+        <figure><div class="foto t-vel t-lig" role="img" aria-label="Gebroke lig deur doringkroon"></div><figcaption>Gebroke lig</figcaption></figure>
+        <figure><div class="foto t-vel t-klip" role="img" aria-label="Verweerde graniet met korsmos"></div><figcaption>Klip</figcaption></figure>
+        <figure><div class="foto t-vel t-gras" role="img" aria-label="Droë wintergras teen die lig"></div><figcaption>Gras</figcaption></figure>
+        <figure><div class="foto t-vel t-stof" role="img" aria-label="Stof in &#8217;n laat ligstraal"></div><figcaption>Stof</figcaption></figure>
+        <figure><div class="foto t-vel t-skadu" role="img" aria-label="Lang doringtakskaduwees oor sand"></div><figcaption>Skadu</figcaption></figure>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -733,6 +892,17 @@ footer{border-top:1px solid var(--line);background:var(--soot-2);padding-block:1
         </ul>
       </div>
     </div>
+
+    <div class="foto-paar reveal" style="margin-top:clamp(2rem,5vw,3.6rem)">
+      <figure style="margin:0">
+        <div class="foto p-vel p-sokkies" role="img" aria-label="Gevoude paar VOET FOUTE op leiklip"></div>
+        <p class="foto-byskrif">Die gevoude paar. Drie gare &mdash; veldgroen, sand, houtskool &mdash; en niks verder nie.</p>
+      </figure>
+      <figure style="margin:0">
+        <div class="foto p-vel p-brei" role="img" aria-label="Makro van die jacquard-breisel: die lussies van elke gare is sigbaar"></div>
+        <p class="foto-byskrif">Naby genoeg om die lussies te tel. Die patroon lê <em>in</em> die breisel, want elke kleur is &#8217;n gare wat oor die naald loop.</p>
+      </figure>
+    </div>
   </div>
 </section>
 
@@ -750,6 +920,26 @@ footer{border-top:1px solid var(--line);background:var(--soot-2);padding-block:1
       </div>
       <div class="panel"><canvas id="kepGroot" width="720" height="540" role="img" aria-label="KOPSKADU-kep in die gekose DRAERSPOOR"></canvas></div>
     </div>
+
+    <div class="foto-paar reveal" style="margin-top:clamp(2rem,5vw,3.6rem)">
+      <figure style="margin:0">
+        <div class="merk-hou m-kep">
+          <div class="foto p-vel p-kep" role="img" aria-label="KOPSKADU vyfpaneel-kep in veldgroen met sandkleurige klep en &#8217;n sekskantige leerlap"></div>
+          <div class="merk-op" aria-hidden="true">
+            <svg viewBox="0 0 300 136"><use href="#appelMerk" filter="url(#tintOlyf)"/></svg>
+          </div>
+        </div>
+        <p class="foto-byskrif">Vyf panele, sagte kroon, sandkleurige klep. Die merk sit in olyf op &#8217;n leerlap &mdash; klein, en net een keer.</p>
+      </figure>
+      <div style="display:grid;gap:1.1rem;align-content:start">
+        <p class="body-copy">Die kroon bly rustig sodat die spoor kan praat. Die lap is leer, nie geborduurde
+        gare nie, want die merk moet skerp bly nadat die kep &#8217;n seisoen in die son was.</p>
+        <ul class="feature-list">
+          <li><b>Een merk, een plek.</b> Voor op die lap, en verder niks.</li>
+          <li><b>Die klep dra die tweede kleur.</b> Sand teen veldgroen, sonder om te skreeu.</li>
+        </ul>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -764,81 +954,29 @@ footer{border-top:1px solid var(--line);background:var(--soot-2);padding-block:1
 
     <div class="vellie-stage reveal">
       <span class="prototipe">Prototipe &mdash; ontwerp in ontwikkeling</span>
-      <svg viewBox="36 124 412 268" role="img" aria-label="Ranger vellie: enkelhoë stewel in room-khaki met olyfgroen APPEL-merk, sunburst-oranje stiksel en veters">
-        <defs><clipPath id="bovenlaag"><path d="M70,329 C62,300 60,232 64,192 C66,168 74,152 92,146 C118,139 154,142 180,152 C198,160 214,186 234,208 C246,218 260,223 276,226 L326,231 C368,236 396,248 408,268 C422,292 420,318 402,329 Z"/></clipPath></defs>
+      <div class="merk-hou m-vellie">
+      <div class="foto p-vel p-vellie" role="img" aria-label="Ranger vellie: enkelhoë stewel in room-khaki ruwe-kant-buite suede, met sunburst-oranje stiksel en veters en &#8217;n ovaal leerlap op die kwartier"></div>
+      <div class="merk-op" aria-hidden="true">
+        <svg viewBox="0 0 300 136">
+          <use href="#appelMerk" x="9" y="8" filter="url(#tintGloed)" opacity=".55"/>
+          <use href="#appelMerk" x="4.5" y="4" filter="url(#tintOranje)"/>
+          <use href="#appelMerk" x="0" y="0" filter="url(#tintOlyf)"/>
+        </svg>
+      </div>
+      </div>
+    </div>
 
-        <ellipse cx="238" cy="388" rx="196" ry="6" fill="#050706" opacity=".5"/>
-
-        <!-- buitesool met blokprofiel -->
-        <path d="M56,348 L420,348 C444,354 446,374 418,380 L70,380 C48,378 42,356 56,348 Z" fill="#584C3B"/>
-        <path d="M56,348 L420,348 C430,351 435,356 437,362 L48,362 C48,356 50,351 56,348 Z" fill="#6A5C48"/>
-        <g fill="#463C2E">
-          <rect x="76" y="366" width="21" height="10" rx="2"/><rect x="108" y="366" width="21" height="10" rx="2"/>
-          <rect x="140" y="366" width="21" height="10" rx="2"/><rect x="180" y="366" width="21" height="10" rx="2"/>
-          <rect x="212" y="366" width="21" height="10" rx="2"/><rect x="244" y="366" width="21" height="10" rx="2"/>
-          <rect x="276" y="366" width="21" height="10" rx="2"/><rect x="308" y="366" width="21" height="10" rx="2"/>
-          <rect x="340" y="366" width="21" height="10" rx="2"/><rect x="372" y="366" width="21" height="10" rx="2"/>
-        </g>
-
-        <!-- stiksoolrand -->
-        <path d="M60,330 L412,330 C432,334 436,344 424,350 L58,350 C44,346 48,331 60,330 Z" fill="#CBBB92"/>
-
-        <!-- bo-leer -->
-        <path d="M70,329 C62,300 60,232 64,192 C66,168 74,152 92,146 C118,139 154,142 180,152 C198,160 214,186 234,208 C246,218 260,223 276,226 L326,231 C368,236 396,248 408,268 C422,292 420,318 402,329 Z" fill="#E2D5B1"/>
-
-        <g clip-path="url(#bovenlaag)">
-          <!-- neusdop -->
-          <path d="M348,240 C380,246 402,260 414,282 C426,302 424,326 412,338 L322,338 C324,300 334,262 348,240 Z" fill="#D8C9A3"/>
-          <!-- hakteenstuk -->
-          <path d="M32,146 C88,152 112,200 118,258 C121,290 122,316 122,338 L32,338 Z" fill="#D9CAA4"/>
-          <!-- vetervlak: die V op die wreef -->
-          <path d="M172,158 C192,184 210,202 234,212 L238,234 C208,224 182,200 160,174 Z" fill="#B3A278"/>
-          <!-- tong bo die veters -->
-          <path d="M160,174 C150,142 172,124 192,132 C210,140 216,164 208,188 Z" fill="#D0C098"/>
-          <!-- skaduwee bo die soolnaat -->
-          <path d="M42,318 L420,318 L420,340 L42,340 Z" fill="#CFBF96"/>
-
-          <!-- olyfgroen kraagbinding om die skagrand -->
-          <path d="M48,198 C52,164 68,146 94,139 C122,130 158,134 184,146 L179,158 C154,148 122,144 100,151 C82,158 74,176 74,200 Z" fill="#4A5A2E"/>
-          <path d="M74,200 C74,178 82,160 100,151 C122,144 154,148 179,158 L175,166 C152,157 124,153 105,159 C90,165 84,180 84,202 Z" fill="#3B4A23"/>
-
-          <!-- ================= sunburst-oranje stiksel ================= -->
-          <g fill="none" stroke="#FF8A1F" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="6 5">
-            <path d="M78,322 L396,322"/>
-            <path d="M80,310 L392,310"/>
-            <path d="M348,242 C336,268 328,298 326,338"/>
-            <path d="M360,246 C348,272 340,302 338,338"/>
-            <path d="M120,156 C110,210 106,278 110,338"/>
-            <path d="M240,228 C252,266 256,304 256,338"/>
-            <path d="M74,200 C74,178 82,160 100,151 C122,144 154,148 179,158"/>
-            <path d="M166,164 C188,192 208,210 234,220"/>
-          </g>
-
-          <!-- ================= oogies en sunburst-veters ================= -->
-          <g fill="none" stroke="#FF8A1F" stroke-width="5" stroke-linecap="round">
-            <path d="M178,168 L210,196"/><path d="M194,182 L226,208"/>
-            <path d="M178,168 C160,156 156,138 168,128"/>
-            <path d="M168,128 C182,120 196,128 200,140"/>
-          </g>
-          <g fill="#453B2C">
-            <circle cx="178" cy="168" r="6.4"/><circle cx="194" cy="182" r="6.4"/>
-            <circle cx="210" cy="196" r="6.4"/><circle cx="227" cy="209" r="6.4"/>
-          </g>
-          <g fill="#EADFC3">
-            <circle cx="178" cy="168" r="2.9"/><circle cx="194" cy="182" r="2.9"/>
-            <circle cx="210" cy="196" r="2.9"/><circle cx="227" cy="209" r="2.9"/>
-          </g>
-
-          <!-- ====== APPEL-merk: olyf met helder oranje skadulyne ====== -->
-          <g transform="translate(90,262) rotate(-2.5) scale(0.40)">
-            <use href="#appelMerk" x="9" y="8" filter="url(#tintGloed)" opacity=".55"/>
-            <use href="#appelMerk" x="4.5" y="4" filter="url(#tintOranje)"/>
-            <use href="#appelMerk" x="0"  y="0"  filter="url(#tintOlyf)"/>
-          </g>
-        </g>
-
-        <path d="M70,329 C62,300 60,232 64,192 C66,168 74,152 92,146 C118,139 154,142 180,152 C198,160 214,186 234,208 C246,218 260,223 276,226 L326,231 C368,236 396,248 408,268 C422,292 420,318 402,329 Z" fill="none" stroke="#8B7D55" stroke-width="2.2" stroke-linejoin="round"/>
-      </svg>
+    <div class="foto-paar reveal vellie-paar-wrap">
+      <figure style="margin:0">
+        <div class="foto p-vel p-paar" role="img" aria-label="Die pare ranger vellies langs mekaar op leiklip"></div>
+        <p class="foto-byskrif">Die paar soos dit staan. Room-khaki bo-leer, olyf sool, en die oranje wat net in die stiksel en die veters loop.</p>
+      </figure>
+      <div style="display:grid;gap:1.1rem;align-content:start">
+        <p class="body-copy">Die merk word in olyf op die kwartier gesit, met twee helder oranje skadulyne
+        agter dit &mdash; dieselfde oranje as die stiksel, sodat die stewel een gedagte bly en nie drie nie.</p>
+        <p class="body-copy" style="color:var(--taupe)">Hierdie bladsy wys &#8217;n ontwerp, nie voorraad nie. Niks hier is &#8217;n
+        belofte oor materiaal, herkoms of &#8217;n datum nie.</p>
+      </div>
     </div>
 
     <div class="spec-grid reveal">
@@ -856,6 +994,27 @@ footer{border-top:1px solid var(--line);background:var(--soot-2);padding-block:1
       <p class="kicker">Verpakking</p>
       <h2 class="display">Die band, nie die boks nie</h2>
       <p class="body-copy">Verpakking moet begeerte dra, nie net beskerming nie. Ons hou dit skraal waar dit skraal moet wees, en swaar waar dit tel.</p>
+    </div>
+
+    <div class="foto-paar reveal" style="margin-bottom:clamp(2rem,5vw,3.6rem)">
+      <figure style="margin:0">
+        <div class="merk-hou m-band">
+          <div class="foto p-vel p-band" role="img" aria-label="Gevoude paar in &#8217;n breë ongeglansde papierband op leiklip"></div>
+          <div class="merk-op" aria-hidden="true">
+            <svg viewBox="0 0 300 136"><use href="#appelMerk" filter="url(#tintRoet)"/></svg>
+          </div>
+        </div>
+        <p class="foto-byskrif">Die enkelpaar. Ongeglansde papier met sigbare vesel, een dun oranje reël, en die merk in roet.</p>
+      </figure>
+      <figure style="margin:0">
+        <div class="merk-hou m-boks">
+          <div class="foto p-vel p-boks" role="img" aria-label="Oop donker olyfgroen boekboks met twee gevoude pare en &#8217;n dik sandkleurige kaart"></div>
+          <div class="merk-op" aria-hidden="true">
+            <svg viewBox="0 0 300 136"><use href="#appelMerk" filter="url(#tintOlyf)"/></svg>
+          </div>
+        </div>
+        <p class="foto-byskrif">Die naweekpak. Die deksel vou plat oop, en die kaart lê bo-op &mdash; die spoor kom eers ná die kaart.</p>
+      </figure>
     </div>
 
     <div class="pak-grid reveal">
@@ -927,6 +1086,8 @@ footer{border-top:1px solid var(--line);background:var(--soot-2);padding-block:1
 
 <!-- ===================== UITGANG ===================== -->
 <section class="hek-uit">
+  <div class="hek-foto" aria-hidden="true"></div>
+  <div class="hek-sluier" aria-hidden="true"></div>
   <div class="wrap">
     <p class="kicker reveal">Die Veldhek</p>
     <h2 class="display reveal" style="margin-top:1rem">Die hek staan oop.</h2>
