@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="af">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Erfenis-Radar</title>
+<style>
+  :root {
+    --bg: #f5f0e6; --surface: #fffdf8; --ink: #2a2418; --muted: #6d624f; --line: #e3d9c6;
+    --green: #2f5d46; --green-soft: #e4efe8; --gold: #a87a22; --gold-soft: #f6ecd6;
+    --red: #b3402a; --red-soft: #f8e3dd; --shadow: 0 1px 2px rgba(60,45,20,.06), 0 4px 14px rgba(60,45,20,.06);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  a { color: var(--green); }
+  header { background: var(--green); color: #fff; padding: 14px 24px; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+  header h1 { margin: 0; font-size: 24px; letter-spacing: .3px; }
+  header h1 small { font-weight: 400; opacity: .8; font-size: 15px; margin-left: 6px; }
+  .pill { background: rgba(255,255,255,.14); padding: 6px 14px; border-radius: 999px; font-size: 15px; display: flex; gap: 8px; align-items: center; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #7ee2a8; box-shadow: 0 0 0 3px rgba(126,226,168,.25); }
+  .dot.busy { background: #ffd36e; animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { opacity: .35; } }
+  .spacer { flex: 1; }
+  button, .btn { font: inherit; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 9px 16px; border-radius: 10px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+  button:hover, .btn:hover { border-color: var(--gold); }
+  button.primary, .btn.primary { background: var(--gold); border-color: var(--gold); color: #fff; font-weight: 600; }
+  button.green { background: var(--green); border-color: var(--green); color: #fff; }
+  button.danger { color: var(--red); }
+  button:disabled { opacity: .5; cursor: default; }
+  header button.primary { background: #f0c35b; border-color: #f0c35b; color: #2a2418; }
+  nav { display: flex; gap: 4px; padding: 0 24px; background: var(--surface); border-bottom: 1px solid var(--line); overflow-x: auto; }
+  nav button { border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; padding: 14px 16px; font-size: 17px; color: var(--muted); white-space: nowrap; }
+  nav button.on { color: var(--ink); border-bottom-color: var(--gold); font-weight: 600; }
+  .badge { background: var(--red); color: #fff; border-radius: 999px; font-size: 13px; padding: 1px 8px; margin-left: 4px; }
+  main { max-width: 1280px; margin: 0 auto; padding: 22px 24px 60px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .tile { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; box-shadow: var(--shadow); cursor: pointer; }
+  .tile b { display: block; font-size: 30px; line-height: 1.1; }
+  .tile span { color: var(--muted); font-size: 15px; }
+  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 18px; }
+  .chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 7px 14px; cursor: pointer; font-size: 15px; }
+  .chip.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  input[type=text], input[type=search], input[type=url], input[type=number], input[type=password], input[type=email], select, textarea {
+    font: inherit; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); }
+  input:focus, select:focus, textarea:focus, button:focus-visible { outline: 3px solid rgba(168,122,34,.35); outline-offset: 1px; }
+  textarea { width: 100%; min-height: 120px; font-size: 15px; line-height: 1.45; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column; }
+  .card.warm { border: 2px solid var(--red); }
+  .card.new { border-left: 5px solid var(--gold); }
+  .thumb { height: 170px; background: #efe6d3 center/cover no-repeat; display: flex; align-items: center; justify-content: center; font-size: 44px; color: #b9a67f; position: relative; }
+  .thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .score { position: absolute; top: 10px; left: 10px; background: rgba(42,36,24,.85); color: #fff; padding: 3px 10px; border-radius: 999px; font-size: 14px; font-weight: 600; }
+  .score.warm { background: var(--red); }
+  .body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .title { font-weight: 600; font-size: 16.5px; line-height: 1.35; color: var(--ink); text-decoration: none; }
+  .title:hover { text-decoration: underline; }
+  .meta { color: var(--muted); font-size: 14px; }
+  .price { font-weight: 700; color: var(--green); }
+  .terms { display: flex; flex-wrap: wrap; gap: 5px; }
+  .term { background: var(--gold-soft); color: #6b4d12; font-size: 12.5px; padding: 2px 8px; border-radius: 6px; }
+  .term.neg { background: var(--red-soft); color: var(--red); }
+  .actions { display: flex; gap: 8px; margin-top: auto; padding-top: 8px; flex-wrap: wrap; }
+  .actions > * { white-space: nowrap; }
+  .actions .btn, .actions button { padding: 7px 10px; font-size: 14.5px; }
+  .empty { text-align: center; padding: 60px 20px; color: var(--muted); background: var(--surface); border: 1px dashed var(--line); border-radius: 14px; }
+  .empty b { display: block; font-size: 20px; color: var(--ink); margin-bottom: 6px; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; box-shadow: var(--shadow); margin-bottom: 16px; }
+  .panel h2 { margin: 0 0 6px; font-size: 20px; }
+  .panel h3 { margin: 14px 0 6px; font-size: 16px; }
+  .hint { color: var(--muted); font-size: 15px; margin: 0 0 12px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .row > input[type=url], .row > input[type=text].grow { flex: 1; min-width: 240px; }
+  .topic-head { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+  .topic-head h2 { flex: 1; }
+  .topic-body { display: none; margin-top: 12px; }
+  .topic.open .topic-body { display: block; }
+  .cols { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 14px; }
+  .cols.even { grid-template-columns: 1fr 1fr 1fr; }
+  #topicFilter { max-width: 260px; }
+  #searchBox { min-width: 200px; flex: 1; max-width: 320px; }
+  td.nowrap { white-space: nowrap; }
+  @media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
+  label.sw { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 15px; color: var(--muted); }
+  label.sw input { width: 20px; height: 20px; accent-color: var(--green); }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; font-size: 15px; }
+  th { color: var(--muted); font-weight: 600; }
+  .light { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+  .ok { background: #3fa86b; } .bad { background: var(--red); } .wait { background: #c9b98f; } .warn { background: #e6a700; }
+  .small { font-size: 13.5px; color: var(--muted); }
+  .note { background: var(--gold-soft); border-radius: 10px; padding: 10px 14px; font-size: 15px; color: #5c4513; }
+  ol.steps li { margin-bottom: 10px; }
+  .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 12px 20px; border-radius: 12px; font-size: 16px; box-shadow: 0 6px 24px rgba(0,0,0,.25); z-index: 10; max-width: 90vw; }
+  .toast.err { background: var(--red); }
+  .hidden { display: none !important; }
+  .log { font-size: 13.5px; color: var(--muted); max-height: 220px; overflow: auto; }
+  .log div { padding: 3px 0; border-bottom: 1px dotted var(--line); }
+  .help h3 { margin-top: 20px; }
+  kbd { background: #eee6d6; border-radius: 4px; padding: 1px 6px; font-size: 14px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🪰 Erfenis-Radar <small>skaars erfenisstukke, onmiddellik</small></h1>
+  <div class="pill" id="statusPill"><span class="dot" id="statusDot"></span><span id="statusText">Laai…</span></div>
+  <div class="spacer"></div>
+  <button class="primary" id="scanBtn" onclick="scanNow()">🔄 Skandeer nou</button>
+</header>
+<nav id="tabs">
+  <button data-tab="vondste" class="on">🏺 Vondste <span class="badge hidden" id="newBadge"></span></button>
+  <button data-tab="soeklys">📜 My soeklys</button>
+  <button data-tab="bronne">🏛 Bronne <span class="badge hidden" id="srcBadge"></span></button>
+  <button data-tab="instellings">⚙️ Instellings</button>
+  <button data-tab="hulp">❓ Hulp</button>
+</nav>
+
+<main>
+  <!-- ================= VONDSTE ================= -->
+  <section id="tab-vondste">
+    <div class="note hidden" id="setupNote" style="margin-bottom:16px">
+      📱 <b>Kry vondste direk op jou foon:</b> gaan na <a href="#" onclick="showTab('instellings');return false">Instellings</a> en koppel Telegram (5 minute, gratis).
+    </div>
+    <div class="tiles">
+      <div class="tile" onclick="setFilter('nuut')"><b id="tNew">–</b><span>Nuut (nog nie gesien nie)</span></div>
+      <div class="tile" onclick="setFilter('warm')"><b id="tWarm">–</b><span>🔥 Warm vondste</span></div>
+      <div class="tile" onclick="setFilter('gemerk')"><b id="tStar">–</b><span>⭐ Gemerk</span></div>
+      <div class="tile" onclick="setFilter('alles')"><b id="tAll">–</b><span>Alle vondste · <span id="tToday">–</span> in 24 uur</span></div>
+    </div>
+    <div class="toolbar">
+      <span class="chip on" data-f="alles">Alles</span>
+      <span class="chip" data-f="nuut">Nuut</span>
+      <span class="chip" data-f="warm">🔥 Warm</span>
+      <span class="chip" data-f="gemerk">⭐ Gemerk</span>
+      <span class="chip" data-f="verberg">Verborge</span>
+      <select id="topicFilter"><option value="">Alle onderwerpe</option></select>
+      <input type="search" id="searchBox" placeholder="Soek in vondste…">
+      <div class="spacer"></div>
+      <button onclick="markAllRead()">✓ Merk alles as gesien</button>
+    </div>
+    <div class="grid" id="finds"></div>
+    <div class="empty hidden" id="findsEmpty"><b>Nog niks hier nie</b>Die radar soek. Nuwe vondste verskyn outomaties hier.</div>
+  </section>
+
+  <!-- ================= SOEKLYS ================= -->
+  <section id="tab-soeklys" class="hidden">
+    <div class="panel">
+      <h2>📜 Waarna soek die radar?</h2>
+      <p class="hint">Elke onderwerp het sleutelwoorde (een per reël). Skryf <kbd>woord = 8</kbd> om 'n woord meer punte te gee.
+        'n Sterretjie is 'n wildkaart (<kbd>zar shilling*</kbd>). Woorde onder "Ignoreer as" laat die onderwerp oorslaan (bv. <kbd>kruger park</kbd>).
+        "Soekterme" is wat die radar op webwerwe se soekblokkie intik. Druk <b>Stoor</b> en die radar herbereken alle vondste.</p>
+      <div class="row"><button class="green" onclick="saveWatchlist()">💾 Stoor soeklys</button><button onclick="addTopic()">➕ Nuwe onderwerp</button></div>
+    </div>
+    <div id="topics"></div>
+    <div class="panel">
+      <h2>⚖️ Gevorderd: punte</h2>
+      <p class="hint">Versterkers tel punte by as 'n onderwerp reeds pas (bv. "handtekening"). Strafwoorde trek punte af (bv. "replika").</p>
+      <div class="cols">
+        <div><h3>Versterkers</h3><textarea id="boosters"></textarea></div>
+        <div><h3>Strafwoorde</h3><textarea id="penalties"></textarea></div>
+        <div><h3>Nooit wys nie</h3><textarea id="never"></textarea>
+          <h3>Minimum telling om te wys</h3><input type="number" id="minScore" min="1" max="30" style="width:100px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BRONNE ================= -->
+  <section id="tab-bronne" class="hidden">
+    <div class="panel">
+      <h2>➕ Voeg 'n webwerf by</h2>
+      <p class="hint">Plak die adres van enige veilinghuis, antiekwinkel, kategoriebladsy of RSS-voer. Die radar vind self uit hoe om dit te lees
+        (Shopify, WooCommerce, RSS of gewone bladsy). Wenk: 'n bladsy met die <i>nuutste</i> items (bv. "nuwe voorraad" of 'n kategorie) werk die beste.</p>
+      <div class="row">
+        <input type="url" id="newUrl" placeholder="https://www.voorbeeld-antiek.co.za/collections/militaria">
+        <input type="text" id="newName" placeholder="Naam (opsioneel)" style="width:220px">
+        <button class="primary" id="addBtn" onclick="addSource()">✨ Slim byvoeg</button>
+      </div>
+      <p class="small" id="addResult"></p>
+    </div>
+    <div class="panel hidden" id="discoverPanel">
+      <h2>🧭 Nuwe bronne ontdek</h2>
+      <p class="hint">Die radar het hierdie webwerwe in nuusberigte oor jou onderwerpe raakgesien. Voeg hulle met een klik by.</p>
+      <div id="discoverList"></div>
+    </div>
+    <div class="panel">
+      <h2>🏛 My bronne</h2>
+      <p class="hint">🟢 werk · 🟡 nog nie getoets nie · 🔴 probleem. As 'n bron rooi bly, het die webwerf dalk verander of blokkeer dit outomatiese besoeke — skakel dit dan af of vervang die adres.</p>
+      <table><thead><tr><th>Bron</th><th>Tipe</th><th>Status</th><th>Vondste</th><th>Elke</th><th></th></tr></thead><tbody id="sources"></tbody></table>
+    </div>
+  </section>
+
+  <!-- ================= INSTELLINGS ================= -->
+  <section id="tab-instellings" class="hidden">
+    <div class="panel">
+      <h2>📱 Telegram — kry vondste onmiddellik op jou foon</h2>
+      <p class="hint">Gratis en die vinnigste. Doen dit een keer:</p>
+      <ol class="steps">
+        <li>Maak Telegram op jou foon oop, soek na <b>@BotFather</b> en stuur <kbd>/newbot</kbd>. Gee dit 'n naam, bv. <i>My Erfenis Radar</i>.</li>
+        <li>BotFather gee jou 'n lang <b>token</b> (lyk soos <kbd>123456:ABC-def…</kbd>). Plak dit hier:
+          <div class="row" style="margin-top:6px"><input type="password" id="tgToken" class="grow" style="flex:1;min-width:260px" placeholder="Bot-token"></div></li>
+        <li>Soek jou nuwe bot in Telegram en stuur vir hom <kbd>hallo</kbd>.</li>
+        <li><button class="green" onclick="findChatId()">🔗 Koppel my foon</button> <span id="tgStatus" class="small"></span></li>
+        <li><button onclick="testTelegram()">📨 Stuur toetsboodskap</button></li>
+      </ol>
+    </div>
+    <div class="panel">
+      <h2>🔔 Wanneer moet ek jou laat weet?</h2>
+      <div class="cols even">
+        <div>
+          <h3>Stuur kennisgewing vanaf telling</h3>
+          <input type="number" id="notifyScore" min="1" max="40" style="width:100px">
+          <p class="small">Laer = meer boodskappe. Aanbeveel: 7.</p>
+          <h3>🔥 "Warm" vanaf telling</h3>
+          <input type="number" id="warmScore" min="1" max="50" style="width:100px">
+          <p class="small">Warm vondste kom altyd deur, ook in stil ure.</p>
+        </div>
+        <div>
+          <h3>Skandeer elke … minute</h3>
+          <input type="number" id="interval" min="5" max="1440" style="width:100px">
+          <p class="small">Elke bron kan sy eie tyd hê (sien Bronne).</p>
+          <h3>Wag tussen besoeke aan dieselfde werf</h3>
+          <input type="number" id="delay" min="1" max="60" style="width:100px"> sekondes
+        </div>
+        <div>
+          <h3>Stil ure</h3>
+          <label class="sw"><input type="checkbox" id="quietOn"> Aan</label>
+          <div class="row" style="margin-top:6px">van <input type="text" id="quietFrom" style="width:80px"> tot <input type="text" id="quietTo" style="width:80px"></div>
+          <p class="small">Gewone vondste wag tot die oggend.</p>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>✉️ E-pos (opsioneel)</h2>
+      <p class="hint">Vir Gmail: bediener <kbd>smtp.gmail.com</kbd>, poort <kbd>587</kbd>, en 'n <b>App-wagwoord</b> (Google-rekening → Sekuriteit → App-wagwoorde).</p>
+      <div class="row">
+        <label class="sw"><input type="checkbox" id="mailOn"> Aan</label>
+        <input type="text" id="mailServer" placeholder="smtp.gmail.com" style="width:200px">
+        <input type="number" id="mailPort" placeholder="587" style="width:90px">
+        <input type="email" id="mailUser" placeholder="jou@gmail.com" style="width:220px">
+        <input type="password" id="mailPass" placeholder="App-wagwoord" style="width:180px">
+        <input type="email" id="mailTo" placeholder="Stuur na…" style="width:220px">
+      </div>
+      <div class="row" style="margin-top:10px"><button onclick="testEmail()">📨 Toets e-pos</button></div>
+    </div>
+    <div class="row"><button class="green" onclick="saveSettings()">💾 Stoor instellings</button></div>
+    <div class="panel" style="margin-top:16px">
+      <h2>📒 Wat die radar onlangs gedoen het</h2>
+      <div class="log" id="log"></div>
+    </div>
+  </section>
+
+  <!-- ================= HULP ================= -->
+  <section id="tab-hulp" class="hidden help">
+    <div class="panel">
+      <h2>❓ Hoe werk Erfenis-Radar?</h2>
+      <p>Die radar besoek elke paar minute al jou <b>bronne</b> (veilinghuise, antiekwinkels, bobshop, eBay, Google Nuus …). Elke item wat dit sien,
+        kry 'n <b>telling</b> volgens jou <b>soeklys</b>. Hoe hoër die telling, hoe meer belowend. Nuwe items bo jou kennisgewing-telling kom dadelik as
+        Telegram-boodskap op jou foon.</p>
+      <h3>Wat beteken die telling?</h3>
+      <p>Die beste sleutelwoord se punte (bv. <i>Veldpond</i> = 9) + bonusse vir ekstra treffers, versterkers (<i>handtekening</i>, <i>brief</i>, <i>NGC</i>)
+        en 'n ou jaartal (1600–1910) − strafpunte (<i>replika</i>, <i>restrike</i>, <i>paperback</i>). Die geel etikette op elke kaartjie wys presies hoekom.</p>
+      <h3>Die eerste skandering</h3>
+      <p>Die eerste keer wat die radar 'n bron sien, is alles "bestaande voorraad": jy kry een opsomming in plaas van honderde boodskappe.
+        Daarna kry jy net <b>nuwe</b> items.</p>
+      <h3>Wenke om voor te bly</h3>
+      <ul>
+        <li><b>Google Alerts</b>: skep 'n waarskuwing op google.com/alerts (bv. <i>"Kruger pond" veiling</i>), kies <i>Lewer aan: RSS-voer</i>, en plak die RSS-adres by Bronne. So dek jy die hele internet.</li>
+        <li>Voeg <b>klein plattelandse afslaers en boedelveilings</b> by — dáár word items die meeste verkeerd beskryf en die goedkoopste verkoop.</li>
+        <li>Merk vondste met ⭐ om 'n opvolglys te hou; verberg rommel met ✕.</li>
+      </ul>
+      <h3>⚠️ Beskerm jouself</h3>
+      <ul>
+        <li><b>Vervalsings:</b> vals Kruger ponde en ZAR-halfponde is bekend. Koop skaars munte gegradeer (NGC/PCGS) of laat dit eers waardeer. Handtekeninge (Churchill, Kruger): vra vir herkoms en 'n sertifikaat.</li>
+        <li><b>Koperspremie:</b> SA veilings hef gewoonlik 10–20% + BTW bo die hamerprys. Reken dit in.</li>
+        <li><b>Uitvoer:</b> erfenisvoorwerpe mag nie sonder 'n SAHRA-permit uit Suid-Afrika uitgevoer word nie (Wet op Nasionale Erfenishulpbronne, 1999).</li>
+        <li><b>Vuurwapens</b> (bv. ZAR-Mausers) vereis 'n lisensie of amptelike deaktiveringsertifikaat.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<div class="toast hidden" id="toast"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let state = { filter: 'alles', soeklys: null, bronne: null, settings: null, lastScan: null, warm: 11 };
+
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function safeUrl(u) { try { const x = new URL(u); return (x.protocol === 'http:' || x.protocol === 'https:') ? x.href : '#'; } catch { return '#'; } }
+function toast(msg, err=false) { const t = $('toast'); t.textContent = msg; t.className = 'toast' + (err ? ' err' : ''); clearTimeout(t._h); t._h = setTimeout(() => t.classList.add('hidden'), 4500); }
+function ago(iso) {
+  if (!iso) return 'nog nooit';
+  const s = (Date.now() - new Date(iso).getTime()) / 1000;
+  if (s < 60) return 'nou net';
+  if (s < 3600) return Math.floor(s/60) + ' min gelede';
+  if (s < 86400) return Math.floor(s/3600) + ' uur gelede';
+  const d = Math.floor(s/86400); return d + (d === 1 ? ' dag' : ' dae') + ' gelede';
+}
+async function api(path, body) {
+  const opt = body === undefined ? {} : { method: 'POST', headers: {'Content-Type': 'application/json', 'X-Radar': '1'}, body: JSON.stringify(body) };
+  const r = await fetch(path, opt);
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.fout || ('Fout ' + r.status));
+  return data;
+}
+const safeId = (s) => String(s ?? '').replace(/[^a-z0-9._-]/gi, '');
+const lines = (arr) => (arr || []).join('\n');
+const unlines = (txt) => txt.split('\n').map(s => s.trim()).filter(Boolean);
+
+/* ---------- oortjies ---------- */
+function showTab(name) {
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
+  document.querySelectorAll('main > section').forEach(s => s.classList.toggle('hidden', s.id !== 'tab-' + name));
+  if (name === 'soeklys') loadWatchlist();
+  if (name === 'bronne') loadSources();
+  if (name === 'instellings') loadSettings();
+  if (name === 'vondste') loadFinds();
+}
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+
+/* ---------- status ---------- */
+async function refreshStatus() {
+  try {
+    const s = await api('/api/status');
+    state.warm = s.drempels.warm;
+    $('statusDot').className = 'dot' + (s.besig ? ' busy' : '');
+    const next = s.volgende_oor_min;
+    $('statusText').textContent = s.besig ? (s.vordering || 'Besig om te skandeer…')
+      : `Radar aktief · laaste skandering ${ago(s.laaste_skandering)}` + (next !== null ? ` · volgende oor ${next} min` : '');
+    $('scanBtn').disabled = s.besig;
+    const t = s.tellings;
+    $('tNew').textContent = t.nuut; $('tWarm').textContent = t.warm; $('tStar').textContent = t.gemerk;
+    $('tAll').textContent = t.vondste; $('tToday').textContent = t.vandag;
+    $('newBadge').textContent = t.nuut; $('newBadge').classList.toggle('hidden', !t.nuut);
+    const p = s.bronne_met_probleme.length;
+    $('srcBadge').textContent = p; $('srcBadge').classList.toggle('hidden', !p);
+    $('setupNote').classList.toggle('hidden', s.telegram_gereed || s.epos_gereed);
+    $('log').innerHTML = s.log.map(l => `<div>${esc(new Date(l.tyd).toLocaleString('af-ZA'))} — ${esc(l.boodskap)}</div>`).join('');
+    if (state.lastScan && s.laaste_skandering !== state.lastScan && !document.querySelector('#tab-vondste').classList.contains('hidden')) loadFinds();
+    state.lastScan = s.laaste_skandering;
+  } catch (e) { $('statusText').textContent = 'Kan nie die radar bereik nie — is die program nog oop?'; }
+}
+async function scanNow() {
+  await api('/api/skandeer', {});
+  toast('Skandering het begin — vondste verskyn sodra dit klaar is.');
+  setTimeout(refreshStatus, 800);
+}
+
+/* ---------- vondste ---------- */
+function setFilter(f) {
+  state.filter = f;
+  document.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c.dataset.f === f));
+  showTab('vondste');
+}
+document.querySelectorAll('.chip').forEach(c => c.onclick = () => setFilter(c.dataset.f));
+let searchTimer; $('searchBox').oninput = () => { clearTimeout(searchTimer); searchTimer = setTimeout(loadFinds, 300); };
+$('topicFilter').onchange = loadFinds;
+
+const TOPIC_ICON = [['Kruger','👴'],['ZAR','🪙'],['munt','🪙'],['Retief','🐂'],['Voortrekker','🐂'],['Boereoorlog','🎖'],['Churchill','🎩'],
+  ['Britse','⚔️'],['Bybel','📖'],['Dokument','✉️'],['kuns','🖼'],['Kaapse','🪑']];
+function iconFor(topics) { const t = (topics || []).join(' '); for (const [k, i] of TOPIC_ICON) if (t.includes(k)) return i; return '🏺'; }
+
+async function loadFinds() {
+  const q = new URLSearchParams({ filter: state.filter, q: $('searchBox').value, onderwerp: $('topicFilter').value });
+  const data = await api('/api/vondste?' + q);
+  state.warm = data.warm;
+  const box = $('finds');
+  box.innerHTML = data.vondste.map(cardHtml).join('');
+  $('findsEmpty').classList.toggle('hidden', data.vondste.length > 0);
+}
+function cardHtml(v) {
+  const warm = v.telling >= state.warm;
+  const img = v.beeld ? `<img src="${esc(safeUrl(v.beeld))}" loading="lazy" referrerpolicy="no-referrer" alt="" onerror="this.remove()">` : '';
+  const terms = (v.terme || []).slice(0, 7).map(t => `<span class="term ${String(t).startsWith('−') ? 'neg' : ''}">${esc(t)}</span>`).join('');
+  const starred = v.status === 'gemerk';
+  return `<article class="card ${warm ? 'warm' : ''} ${v.status === 'nuut' ? 'new' : ''}" data-k="${safeId(v.sleutel)}">
+    <div class="thumb">${iconFor(v.onderwerpe)}${img}<span class="score ${warm ? 'warm' : ''}">${warm ? '🔥 ' : ''}${v.telling}</span></div>
+    <div class="body">
+      <a class="title" href="${esc(safeUrl(v.url))}" target="_blank" rel="noopener noreferrer" onclick="setStatus('${safeId(v.sleutel)}','gesien',true)">${esc(v.titel || v.url)}</a>
+      ${v.prys ? `<div class="price">${esc(v.prys)}</div>` : ''}
+      <div class="meta">🏛 ${esc(v.bron_naam)} · ${esc(ago(v.eerste_gesien))}${v.basislyn ? ' · <span title="Was reeds daar by die eerste skandering">bestaande</span>' : ''}</div>
+      <div class="meta">${esc((v.onderwerpe || []).join(' · '))}</div>
+      <div class="terms">${terms}</div>
+      <div class="actions">
+        <a class="btn primary" href="${esc(safeUrl(v.url))}" target="_blank" rel="noopener noreferrer" onclick="setStatus('${safeId(v.sleutel)}','gesien',true)">Maak oop ↗</a>
+        <button onclick="setStatus('${safeId(v.sleutel)}','${starred ? 'gesien' : 'gemerk'}')">${starred ? '★ Gemerk' : '☆ Merk'}</button>
+        <button title="Verberg" onclick="setStatus('${safeId(v.sleutel)}','${v.status === 'verberg' ? 'gesien' : 'verberg'}')">${v.status === 'verberg' ? '↩︎ Herstel' : '✕'}</button>
+      </div>
+    </div></article>`;
+}
+async function setStatus(k, status, quiet=false) {
+  const card = document.querySelector(`.card[data-k="${k}"]`);
+  if (quiet && card && !card.classList.contains('new')) return;
+  await api('/api/vondste/status', { sleutel: k, status });
+  if (!quiet) { loadFinds(); } else if (card) { card.classList.remove('new'); }
+  refreshStatus();
+}
+async function markAllRead() { await api('/api/vondste/alles-gelees', {}); toast('Alles as gesien gemerk.'); loadFinds(); refreshStatus(); }
+
+/* ---------- soeklys ---------- */
+async function loadWatchlist() {
+  const sl = state.soeklys = await api('/api/soeklys');
+  $('boosters').value = lines(sl.versterkers); $('penalties').value = lines(sl.strafwoorde);
+  $('never').value = lines(sl.nooit); $('minScore').value = sl.minimum_telling;
+  renderTopics();
+  const sel = $('topicFilter'); const cur = sel.value;
+  sel.innerHTML = '<option value="">Alle onderwerpe</option>' + sl.onderwerpe.map(t => `<option ${t.naam === cur ? 'selected' : ''}>${esc(t.naam)}</option>`).join('');
+}
+function renderTopics() {
+  $('topics').innerHTML = state.soeklys.onderwerpe.map((t, i) => `
+    <div class="panel topic" id="topic-${i}">
+      <div class="topic-head" onclick="if(event.target.tagName!=='INPUT')this.parentNode.classList.toggle('open')">
+        <h2>${esc(t.ikoon || '📌')} ${esc(t.naam)}</h2>
+        <span class="small">${(t.sleutelwoorde || []).length} sleutelwoorde</span>
+        <label class="sw"><input type="checkbox" ${t.aktief !== false ? 'checked' : ''} onchange="state.soeklys.onderwerpe[${i}].aktief=this.checked"> Aktief</label>
+        <span class="small">▾ wys/versteek</span>
+      </div>
+      ${t.nota ? `<p class="hint" style="margin-top:8px">${esc(t.nota)}</p>` : ''}
+      <div class="topic-body">
+        <div class="row" style="margin-bottom:10px">Naam: <input type="text" value="${esc(t.naam)}" onchange="state.soeklys.onderwerpe[${i}].naam=this.value" style="width:300px">
+          Verstek-punte: <input type="number" value="${t.punte ?? 3}" min="1" max="20" style="width:80px" onchange="state.soeklys.onderwerpe[${i}].punte=+this.value"></div>
+        <div class="cols">
+          <div><h3>Sleutelwoorde</h3><textarea style="min-height:220px" onchange="state.soeklys.onderwerpe[${i}].sleutelwoorde=unlines(this.value)">${esc(lines(t.sleutelwoorde))}</textarea></div>
+          <div><h3>Ignoreer as</h3><textarea style="min-height:220px" onchange="state.soeklys.onderwerpe[${i}].uitsluit=unlines(this.value)">${esc(lines(t.uitsluit))}</textarea></div>
+          <div><h3>Soekterme</h3><textarea style="min-height:220px" onchange="state.soeklys.onderwerpe[${i}].soekterme=unlines(this.value)">${esc(lines(t.soekterme))}</textarea></div>
+        </div>
+        <div class="row" style="margin-top:10px"><button class="danger" onclick="removeTopic(${i})">🗑 Verwyder onderwerp</button></div>
+      </div>
+    </div>`).join('');
+}
+function addTopic() {
+  const naam = prompt('Naam van die nuwe onderwerp (bv. "Jan Smuts")'); if (!naam) return;
+  state.soeklys.onderwerpe.unshift({ naam, ikoon: '📌', aktief: true, punte: 4, sleutelwoorde: [naam.toLowerCase()], uitsluit: [], soekterme: [naam] });
+  renderTopics(); document.getElementById('topic-0').classList.add('open');
+}
+function removeTopic(i) { if (!confirm('Verwyder hierdie onderwerp?')) return; state.soeklys.onderwerpe.splice(i, 1); renderTopics(); }
+async function saveWatchlist() {
+  const sl = state.soeklys;
+  sl.versterkers = unlines($('boosters').value); sl.strafwoorde = unlines($('penalties').value);
+  sl.nooit = unlines($('never').value); sl.minimum_telling = +$('minScore').value || 4;
+  try { const r = await api('/api/soeklys', sl); toast(`Gestoor ✓ — ${r.herbereken} items se tellings het verander.`); loadWatchlist(); refreshStatus(); }
+  catch (e) { toast(e.message, true); }
+}
+
+/* ---------- bronne ---------- */
+const TYPE_NAME = { rss: 'RSS-voer', shopify: 'Shopify-winkel', woocommerce: 'WooCommerce-winkel', webblad: 'Webblad', outo: 'Outomaties' };
+async function loadSources() {
+  const data = state.bronne = await api('/api/bronne');
+  $('sources').innerHTML = data.bronne.map((b, i) => {
+    const st = b._status || {};
+    let light = 'wait', text = 'Nog nie getoets nie';
+    if (st.foute_agtereen > 0) { light = 'bad'; text = st.laaste_fout || 'Fout'; }
+    else if (st.laaste_sukses) { light = st.laaste_aantal ? 'ok' : 'warn'; text = `${st.laaste_aantal} items · ${ago(st.laaste_sukses)}` + (st.laaste_aantal ? '' : ' (leeg)'); }
+    if (!b.aktief) { light = 'wait'; text = 'Afgeskakel'; }
+    const tipe = (st.ontdekte_tipe || '').split('|')[0] || b.tipe;
+    return `<tr>
+      <td><b>${esc(b.naam)}</b>${b.ongetoets ? ' <span class="small" title="Hierdie adres kon nie vooraf getoets word nie">(ongetoets)</span>' : ''}<br>
+        <a class="small" href="${esc(safeUrl(b.url.replace('{q}', '').replace('{pad}', '')))}" target="_blank" rel="noopener noreferrer">${esc(b.url)}</a>
+        ${b.nota ? `<div class="small">${esc(b.nota)}</div>` : ''}</td>
+      <td>${esc(TYPE_NAME[tipe] || tipe)}</td>
+      <td><span class="light ${light}"></span>${esc(text)}</td>
+      <td>${b._vondste}</td>
+      <td class="nowrap"><input type="number" min="5" value="${b.interval_minute || ''}" placeholder="15" style="width:72px" onchange="updateSource(${i}, 'interval_minute', +this.value)"> min</td>
+      <td style="white-space:nowrap"><label class="sw"><input type="checkbox" ${b.aktief ? 'checked' : ''} onchange="updateSource(${i}, 'aktief', this.checked)"> Aan</label>
+        <button onclick="testSource('${safeId(b.id)}', this)">Toets</button>
+        <button class="danger" title="Verwyder" onclick="removeSource(${i})">🗑</button></td></tr>`;
+  }).join('');
+  $('discoverPanel').classList.toggle('hidden', !data.ontdek.length);
+  $('discoverList').innerHTML = data.ontdek.map(d => `<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)">
+      <b style="min-width:200px">${esc(d.domein)}</b><span class="small" style="flex:1">${d.aantal}× gesien · bv. ${esc(d.voorbeeld_titel)}</span>
+      <button class="green" onclick="discover('${safeId(d.domein)}','voeg')">➕ Voeg by</button><button onclick="discover('${safeId(d.domein)}','ignoreer')">Ignoreer</button></div>`).join('');
+}
+async function saveSources() { await api('/api/bronne', { bronne: state.bronne.bronne }); }
+async function updateSource(i, key, val) { state.bronne.bronne[i][key] = val; await saveSources(); toast('Gestoor ✓'); loadSources(); }
+async function removeSource(i) { if (!confirm(`Verwyder "${state.bronne.bronne[i].naam}"?`)) return; state.bronne.bronne.splice(i, 1); await saveSources(); loadSources(); }
+async function testSource(id, btn) {
+  btn.disabled = true; btn.textContent = 'Besig…';
+  try { const r = await api('/api/bronne/toets', { id });
+    toast(r.fout ? `Probleem: ${r.fout}` : `Werk ✓ — ${r.items} items gelees, ${r.vondste} nuwe vondste.`, !!r.fout); }
+  catch (e) { toast(e.message, true); }
+  loadSources(); refreshStatus();
+}
+async function addSource() {
+  const url = $('newUrl').value.trim(); if (!url) return toast('Plak eers \'n webadres.', true);
+  $('addBtn').disabled = true; $('addResult').textContent = 'Kyk na die webwerf…';
+  try { const r = await api('/api/bronne/nuut', { url, naam: $('newName').value });
+    $('addResult').textContent = `✓ Bygevoeg as ${TYPE_NAME[r.bron.tipe] || r.bron.tipe}. ${r.bron.nota || ''}`;
+    $('newUrl').value = ''; $('newName').value = ''; loadSources(); }
+  catch (e) { $('addResult').textContent = '✗ ' + e.message; }
+  $('addBtn').disabled = false;
+}
+async function discover(domein, aksie) {
+  try { await api('/api/ontdek', { domein, aksie }); toast(aksie === 'voeg' ? 'Bygevoeg ✓' : 'Geïgnoreer'); } catch (e) { toast(e.message, true); }
+  loadSources();
+}
+
+/* ---------- instellings ---------- */
+async function loadSettings() {
+  const s = state.settings = await api('/api/instellings');
+  $('tgToken').value = s.telegram?.token || '';
+  $('tgStatus').textContent = s.telegram?.chat_id ? `✓ Gekoppel (chat ${s.telegram.chat_id})` : 'Nog nie gekoppel nie';
+  $('notifyScore').value = s.kennisgewing_drempel; $('warmScore').value = s.warm_drempel;
+  $('interval').value = s.skandeer_interval_minute; $('delay').value = s.wag_sekondes_per_werf;
+  $('quietOn').checked = !!s.stil_ure?.aktief; $('quietFrom').value = s.stil_ure?.van || '22:00'; $('quietTo').value = s.stil_ure?.tot || '06:00';
+  const m = s.epos || {};
+  $('mailOn').checked = !!m.aktief; $('mailServer').value = m.bediener || ''; $('mailPort').value = m.poort || 587;
+  $('mailUser').value = m.gebruiker || ''; $('mailPass').value = m.wagwoord || ''; $('mailTo').value = m.aan || '';
+  refreshStatus();
+}
+function collectSettings() {
+  const s = state.settings;
+  s.telegram = Object.assign(s.telegram || {}, { token: $('tgToken').value.trim() });
+  s.kennisgewing_drempel = +$('notifyScore').value || 7; s.warm_drempel = +$('warmScore').value || 11;
+  s.skandeer_interval_minute = Math.max(5, +$('interval').value || 15); s.wag_sekondes_per_werf = Math.max(1, +$('delay').value || 3);
+  s.stil_ure = { aktief: $('quietOn').checked, van: $('quietFrom').value, tot: $('quietTo').value };
+  s.epos = { aktief: $('mailOn').checked, bediener: $('mailServer').value.trim(), poort: +$('mailPort').value || 587,
+             gebruiker: $('mailUser').value.trim(), wagwoord: $('mailPass').value, aan: $('mailTo').value.trim() };
+  return s;
+}
+async function saveSettings() { try { await api('/api/instellings', collectSettings()); toast('Instellings gestoor ✓'); loadSettings(); } catch (e) { toast(e.message, true); } }
+async function findChatId() {
+  try { const r = await api('/api/telegram/chat-id', { token: $('tgToken').value.trim() });
+    toast(`Gekoppel aan ${r.naam || 'jou foon'} ✓ — stuur nou 'n toetsboodskap.`); loadSettings(); }
+  catch (e) { toast(e.message, true); }
+}
+async function testTelegram() { try { await api('/api/instellings', collectSettings()); await api('/api/telegram/toets', {}); toast('Toetsboodskap gestuur — kyk op jou foon 📱'); } catch (e) { toast(e.message, true); } }
+async function testEmail() { try { await api('/api/instellings', collectSettings()); await api('/api/epos/toets', {}); toast('Toets-e-pos gestuur ✓'); } catch (e) { toast(e.message, true); } }
+
+/* ---------- begin ---------- */
+refreshStatus(); loadFinds(); api('/api/soeklys').then(sl => { state.soeklys = sl;
+  $('topicFilter').innerHTML = '<option value="">Alle onderwerpe</option>' + sl.onderwerpe.map(t => `<option>${esc(t.naam)}</option>`).join(''); });
+setInterval(refreshStatus, 8000);
+</script>
+</body>
+</html>

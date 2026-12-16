@@ -1,0 +1,27 @@
+{
+  "poort": 8765,
+  "skandeer_interval_minute": 15,
+  "wag_sekondes_per_werf": 3,
+  "gelyktydige_werwe": 6,
+  "kennisgewing_drempel": 7,
+  "warm_drempel": 11,
+  "waarsku_oor_bronne": true,
+  "stil_ure": {
+    "aktief": false,
+    "van": "22:00",
+    "tot": "06:00"
+  },
+  "telegram": {
+    "aktief": false,
+    "token": "",
+    "chat_id": ""
+  },
+  "epos": {
+    "aktief": false,
+    "bediener": "smtp.gmail.com",
+    "poort": 587,
+    "gebruiker": "",
+    "wagwoord": "",
+    "aan": ""
+  }
+}

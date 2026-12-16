@@ -1,0 +1,67 @@
+# Erfenis-Radar in die wolk — 24/7, ook as jou rekenaar af is.
+#
+# Gebruik (sien README, afdeling "24/7 in die wolk"):
+#  1. Kopieer hierdie lêer na  .github/workflows/erfenis-radar.yml  in jou GitHub-repo.
+#  2. Voeg twee "Secrets" by (Settings → Secrets and variables → Actions):
+#       RADAR_TELEGRAM_TOKEN   = jou bot-token
+#       RADAR_TELEGRAM_CHAT    = jou chat-ID (sien Instellings op die paneel)
+#  3. Opsioneel: plaas jou eie soeklys.json / bronne.json in erfenis-radar/wolk/ — dit word gebruik.
+#
+# Koste: gratis vir 'n publieke repo. 'n Privaat repo kry 2 000 gratis minute per maand —
+# skandeer dan elke 2 uur ("0 */2 * * *") of minder gereeld.
+name: Erfenis-Radar (wolk)
+
+on:
+  schedule:
+    - cron: "7,37 * * * *"   # elke 30 minute
+  workflow_dispatch: {}
+
+concurrency:
+  group: erfenis-radar
+  cancel-in-progress: false
+
+jobs:
+  skandeer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: erfenis-radar
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: erfenis-radar/requirements.txt
+
+      - run: pip install -r requirements.txt
+
+      - name: Herstel die radar se geheue (wat dit al gesien het)
+        uses: actions/cache/restore@v4
+        with:
+          path: erfenis-radar/data
+          key: erfenis-radar-data-${{ github.run_id }}
+          restore-keys: erfenis-radar-data-
+
+      - name: Gebruik eie soeklys/bronne as dit bestaan
+        run: |
+          mkdir -p data
+          for f in soeklys.json bronne.json; do
+            if [ -f "wolk/$f" ]; then cp "wolk/$f" "data/$f"; fi
+          done
+
+      - name: Skandeer
+        env:
+          RADAR_TELEGRAM_TOKEN: ${{ secrets.RADAR_TELEGRAM_TOKEN }}
+          RADAR_TELEGRAM_CHAT: ${{ secrets.RADAR_TELEGRAM_CHAT }}
+        # Uitset word stil gehou sodat 'n publieke repo nie jou soektogte wys nie.
+        run: python -m radar skandeer --net-wat-moet > /dev/null
+
+      - name: Stoor die radar se geheue
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: erfenis-radar/data
+          key: erfenis-radar-data-${{ github.run_id }}

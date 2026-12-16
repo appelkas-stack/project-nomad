@@ -1,0 +1,278 @@
+{
+  "bronne": [
+    {
+      "id": "google-nuus-za",
+      "naam": "Google Nuus (Suid-Afrika)",
+      "tipe": "rss",
+      "url": "https://news.google.com/rss/search?q={q}+when:7d&hl=en-ZA&gl=ZA&ceid=ZA:en",
+      "aktief": true,
+      "interval_minute": 30,
+      "soektogte_per_rondte": 60,
+      "kategorie": "Nuus",
+      "nota": "Nuusberigte oor jou soekterme van die afgelope 7 dae. Ontdek ook nuwe veilinghuise.",
+      "wag_sekondes": 1.5
+    },
+    {
+      "id": "veilingnuus-za",
+      "naam": "Veilingnuus (SA-veilinghuise)",
+      "tipe": "rss",
+      "url": "https://news.google.com/rss/search?q={q}+when:14d&hl=en-ZA&gl=ZA&ceid=ZA:en",
+      "aktief": true,
+      "interval_minute": 60,
+      "soektogte_per_rondte": 20,
+      "soekterme": [
+        "Bassani auction",
+        "Strauss & Co auction",
+        "Russell Kaplan auction",
+        "Aspire Art auction",
+        "Old Johannesburg Warehouse auction",
+        "rare coin auction South Africa",
+        "Africana auction",
+        "Boer War auction",
+        "veiling antiek",
+        "skaars munt veiling"
+      ],
+      "kategorie": "Nuus",
+      "nota": "Persberigte van veilinghuise (bv. Bassani se muntveilings) — dikwels dae voor die veiling.",
+      "wag_sekondes": 1.5
+    },
+    {
+      "id": "google-nuus-uk",
+      "naam": "Google News (Brittanje)",
+      "tipe": "rss",
+      "url": "https://news.google.com/rss/search?q={q}+when:7d&hl=en-GB&gl=GB&ceid=GB:en",
+      "aktief": true,
+      "interval_minute": 60,
+      "soektogte_per_rondte": 20,
+      "soekterme": [
+        "Churchill letter auction",
+        "Churchill signed auction",
+        "Boer War auction",
+        "Victoria Cross auction",
+        "Baden-Powell auction",
+        "Kitchener auction",
+        "Rorke's Drift auction",
+        "Boer War medals auction"
+      ],
+      "kategorie": "Nuus",
+      "nota": "Britse veilingnuus: Churchill, VC-groepe, Boereoorlog-medaljes.",
+      "wag_sekondes": 1.5
+    },
+    {
+      "id": "bing-nuus",
+      "naam": "Bing Nuus",
+      "tipe": "rss",
+      "url": "https://www.bing.com/news/search?q={q}&format=rss",
+      "aktief": true,
+      "interval_minute": 60,
+      "soektogte_per_rondte": 10,
+      "kategorie": "Nuus",
+      "nota": "Tweede nuusbron — vang berigte wat Google mis.",
+      "wag_sekondes": 1.5
+    },
+    {
+      "id": "bobshop",
+      "naam": "bob shop (bidorbuy)",
+      "tipe": "webblad",
+      "url": "https://www.bobshop.co.za/jsp/tradesearch/TradeSearch.jsp?searchStr={q}",
+      "aktief": true,
+      "interval_minute": 20,
+      "soektogte_per_rondte": 8,
+      "kategorie": "Aanlyn mark",
+      "ongetoets": true,
+      "nota": "SA se grootste aanlyn mark vir munte en versamelstukke."
+    },
+    {
+      "id": "gumtree-antiek-nuut",
+      "naam": "Gumtree — nuutste antiek",
+      "tipe": "webblad",
+      "url": "https://www.gumtree.co.za/s-antiques-collectables/v1c9180p1",
+      "aktief": true,
+      "interval_minute": 15,
+      "kategorie": "Aanlyn mark",
+      "ongetoets": true,
+      "nota": "Elke nuwe advertensie in Antiek & Versamelstukke — private verkopers wat nie weet wat hulle het nie."
+    },
+    {
+      "id": "gumtree-soek",
+      "naam": "Gumtree — soektogte",
+      "tipe": "webblad",
+      "url": "https://www.gumtree.co.za/s-antiques-collectables/{pad}/v1c9180q0p1",
+      "aktief": true,
+      "interval_minute": 30,
+      "soektogte_per_rondte": 6,
+      "kategorie": "Aanlyn mark",
+      "ongetoets": true
+    },
+    {
+      "id": "ebay-wereld",
+      "naam": "eBay (wêreldwyd, nuutste eerste)",
+      "tipe": "webblad",
+      "url": "https://www.ebay.com/sch/i.html?_nkw={q}&_sop=10",
+      "aktief": true,
+      "interval_minute": 30,
+      "soektogte_per_rondte": 6,
+      "kategorie": "Aanlyn mark",
+      "ongetoets": true
+    },
+    {
+      "id": "ebay-uk",
+      "naam": "eBay UK (nuutste eerste)",
+      "tipe": "webblad",
+      "url": "https://www.ebay.co.uk/sch/i.html?_nkw={q}&_sop=10",
+      "aktief": true,
+      "interval_minute": 45,
+      "soektogte_per_rondte": 6,
+      "kategorie": "Aanlyn mark",
+      "ongetoets": true
+    },
+    {
+      "id": "the-saleroom",
+      "naam": "the-saleroom (Britse veilings)",
+      "tipe": "webblad",
+      "url": "https://www.the-saleroom.com/en-gb/search-results?searchTerm={q}",
+      "aktief": true,
+      "interval_minute": 60,
+      "soektogte_per_rondte": 6,
+      "kategorie": "Veilinghuis",
+      "ongetoets": true,
+      "nota": "Honderde Britse veilinghuise op een plek — Churchill, medaljes, Boereoorlog."
+    },
+    {
+      "id": "antiquarian-auctions",
+      "naam": "Antiquarian Auctions (Africana & boeke)",
+      "tipe": "outo",
+      "url": "https://antiquarianauctions.com/",
+      "aktief": true,
+      "interval_minute": 60,
+      "kategorie": "Veilinghuis",
+      "ongetoets": true,
+      "nota": "Gereelde Anglo-Boereoorlog-kategorie: boeke, efemera, beleg-note."
+    },
+    {
+      "id": "rk-auctioneers",
+      "naam": "Russell Kaplan Auctioneers",
+      "tipe": "outo",
+      "url": "https://www.rkauctioneers.co.za/",
+      "aktief": true,
+      "interval_minute": 30,
+      "kategorie": "Veilinghuis",
+      "ongetoets": true,
+      "nota": "Johannesburg. Groot 'Wunderkammer'-veilings met militaria en Boereoorlog-items."
+    },
+    {
+      "id": "rk-bidlive",
+      "naam": "Russell Kaplan — BidLive katalogus",
+      "tipe": "outo",
+      "url": "https://bidlive.rkauctioneers.co.za/",
+      "aktief": true,
+      "interval_minute": 30,
+      "kategorie": "Veilinghuis",
+      "ongetoets": true
+    },
+    {
+      "id": "oldjw",
+      "naam": "Old Johannesburg Warehouse Auctioneers",
+      "tipe": "outo",
+      "url": "https://auction.oldjwauctioneers.com/",
+      "aktief": true,
+      "interval_minute": 30,
+      "kategorie": "Veilinghuis",
+      "ongetoets": true,
+      "nota": "Groot aanlyn veilings (1000+ lotte), takke in Johannesburg, Pretoria en Paarl."
+    },
+    {
+      "id": "strauss",
+      "naam": "Strauss & Co",
+      "tipe": "outo",
+      "url": "https://www.straussart.co.za/",
+      "aktief": true,
+      "interval_minute": 60,
+      "kategorie": "Veilinghuis",
+      "ongetoets": true,
+      "nota": "SA se voorste kunsveilinghuis (Pierneef, Stern, Sekoto)."
+    },
+    {
+      "id": "aspire",
+      "naam": "Aspire Art Auctions",
+      "tipe": "outo",
+      "url": "https://www.aspireart.net/",
+      "aktief": true,
+      "interval_minute": 120,
+      "kategorie": "Veilinghuis",
+      "ongetoets": true
+    },
+    {
+      "id": "stephan-welz",
+      "naam": "Stephan Welz & Co",
+      "tipe": "outo",
+      "url": "https://www.stephanwelzandco.co.za/",
+      "aktief": true,
+      "interval_minute": 60,
+      "kategorie": "Veilinghuis",
+      "ongetoets": true
+    },
+    {
+      "id": "5th-avenue",
+      "naam": "5th Avenue Auctioneers",
+      "tipe": "outo",
+      "url": "https://www.5thaveauctions.co.za/",
+      "aktief": true,
+      "interval_minute": 60,
+      "kategorie": "Veilinghuis",
+      "ongetoets": true
+    },
+    {
+      "id": "ashbeys",
+      "naam": "Ashbey's Galleries",
+      "tipe": "outo",
+      "url": "https://www.ashbeys.co.za/",
+      "aktief": true,
+      "interval_minute": 60,
+      "kategorie": "Veilinghuis",
+      "ongetoets": true
+    },
+    {
+      "id": "claremart",
+      "naam": "Claremart Auction Group",
+      "tipe": "outo",
+      "url": "https://www.claremart.co.za/",
+      "aktief": true,
+      "interval_minute": 60,
+      "kategorie": "Veilinghuis",
+      "ongetoets": true
+    },
+    {
+      "id": "bernardi",
+      "naam": "Bernardi Auctioneers",
+      "tipe": "outo",
+      "url": "https://www.bernardi.co.za/",
+      "aktief": true,
+      "interval_minute": 60,
+      "kategorie": "Veilinghuis",
+      "ongetoets": true
+    },
+    {
+      "id": "rudds",
+      "naam": "Rudd's Auctioneers",
+      "tipe": "outo",
+      "url": "https://www.rudds.co.za/",
+      "aktief": true,
+      "interval_minute": 60,
+      "kategorie": "Veilinghuis",
+      "ongetoets": true
+    },
+    {
+      "id": "noonans",
+      "naam": "Noonans (Britse medaljes & munte)",
+      "tipe": "outo",
+      "url": "https://www.noonans.co.uk/",
+      "aktief": true,
+      "interval_minute": 120,
+      "kategorie": "Veilinghuis",
+      "ongetoets": true,
+      "nota": "Wêreldleier in medaljes — groot Boereoorlog-versamelings."
+    }
+  ],
+  "verwyder": []
+}
