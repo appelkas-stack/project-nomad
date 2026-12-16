@@ -32,6 +32,56 @@ Lot 101: 1898 ZAR Single 9 Pond, NGC MS62
 * **🔥 Warm** (telling 11+): kom altyd deur, ook in jou stil ure.
 * **⭐ Nuwe vonds** (telling 7+): kom dadelik deur (of die oggend, as stil ure aan is).
 * Alles vanaf telling 4 wys op die paneel.
+* Onder elke boodskap is knoppies **⭐ Merk** en **✕ Verberg**: tik en dis gedoen.
+
+## 📲 Op jou iPhone
+
+Daar is twee maniere, en hulle werk saam:
+
+### 1. Telegram-opdragte: werk oral (ook weg van die huis)
+
+Stel eers Telegram op (Instellings → Telegram, 5 minute). Dan kan jy vir jou bot tik:
+
+| Opdrag | Wat dit doen |
+|---|---|
+| `/warm` | Wys net die warm vondste 🔥 |
+| `/nuut` | Die nuutste vondste |
+| `/gemerk` | Jou ⭐ gemerkte stukke |
+| `/soek kruger brief` | Soek in al die vondste (of tik net die woorde) |
+| `/status` | Hoe gaan dit met die radar? Watter bronne het probleme? |
+| `/skandeer` | Skandeer nou dadelik |
+| `/voeg https://…` | Hou 'n nuwe veiling of winkel dop |
+| `/woord voortrekker kis` | Laat die radar ook na hierdie woorde soek |
+| `/stil` | Stil ure in die nag aan of af |
+| `/app` | Kry die skakel om die app op jou iPhone te sit |
+
+💡 **Kortpad:** sien jy 'n werf in Safari wat die radar moet dophou? Tik **Deel** → **Telegram** → kies
+jou bot. Die radar voeg dit self by en laat weet jou.
+
+Die bot antwoord net vir *jou* Telegram-gesprek. Ander mense wat jou bot vind, kry niks.
+
+### 2. Die volle paneel as 'n app op jou tuisskerm (dieselfde Wi-Fi)
+
+1. Op die rekenaar: **Instellings → 📲 Gebruik op jou iPhone** → merk **Foon-toegang aan**.
+   *Windows vra dalk of Python op die netwerk mag kommunikeer: kies **Allow / Toelaat**
+   (privaat netwerk).*
+2. Maak jou iPhone se **Kamera** oop en rig dit op die QR-kode. Tik die skakel.
+3. In Safari: **Deel** → **Voeg by tuisskerm** → **Voeg by**. Nou het jy 'n 📡 Radar-app.
+4. Vra die app 'n PIN, tik die 6 syfers wat op die rekenaar wys (een keer).
+
+Veiligheid: net jou rekenaar kom sonder sleutel in. 'n Foon moet die QR-kode skandeer of die PIN
+ken; na 8 verkeerde PINs is daardie toestel 15 minute uitgesluit. Foon verloor? Druk
+**🔑 Nuwe PIN & sleutel** en alle fone moet weer koppel. Skakel foon-toegang af, en die paneel
+luister weer net op die rekenaar.
+
+**Weg van die huis met die volle paneel?** Installeer die gratis **Tailscale**-app op die rekenaar
+en op die iPhone (dieselfde rekening). Gebruik dan die rekenaar se Tailscale-adres, bv.
+`http://100.x.y.z:8765`, met dieselfde PIN. Moenie die poort op jou router oopmaak nie: Tailscale is
+veiliger.
+
+*Onthou:* die radar loop op jou rekenaar. Is die rekenaar af of slaap dit, dan is daar geen nuwe
+vondste of Telegram-antwoorde nie. Stel die rekenaar se slaapmodus op "nooit" terwyl dit
+ingeprop is, of gebruik die wolk-opsie hieronder vir boodskappe.
 
 ## 🧠 Hoe besluit die radar wat waardevol is?
 
@@ -129,4 +179,6 @@ python -m unittest discover -s toetse -t .   # toetse
 
 Jou data (soeklys, bronne, instellings en databasis) is in die `data/`-gids. Maak 'n rugsteun
 daarvan as jy na 'n ander rekenaar skuif. Die kontrolepaneel luister net op jou eie rekenaar
-(127.0.0.1), nie op die netwerk nie.
+(127.0.0.1). Dit luister net op die plaaslike netwerk (0.0.0.0) as jy **Foon-toegang** aanskakel,
+en dan net met die QR-sleutel of PIN. Die verbinding op jou Wi-Fi is gewone `http`, so gebruik
+dit op jou eie huisnetwerk, nie op openbare Wi-Fi nie (gebruik daar Telegram of Tailscale).

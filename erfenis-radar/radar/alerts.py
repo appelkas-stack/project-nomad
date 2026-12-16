@@ -37,6 +37,19 @@ def format_item(item: dict, warm: int) -> str:
     return "\n".join(lines)
 
 
+def item_buttons(key: str, status: str = "nuut") -> dict:
+    """Telegram-knoppies onder 'n vonds (merk / verberg / herstel)."""
+    if status == "verberg":
+        row = [{"text": "↩️ Herstel", "callback_data": f"h:{key}"}]
+    elif status == "gemerk":
+        row = [{"text": "✅ Gemerk (tik om te ontmerk)", "callback_data": f"u:{key}"},
+               {"text": "✕ Verberg", "callback_data": f"v:{key}"}]
+    else:
+        row = [{"text": "⭐ Merk", "callback_data": f"m:{key}"},
+               {"text": "✕ Verberg", "callback_data": f"v:{key}"}]
+    return {"inline_keyboard": [row]}
+
+
 def in_quiet_hours(settings: dict, now: datetime | None = None) -> bool:
     quiet = settings.get("stil_ure") or {}
     if not quiet.get("aktief"):
@@ -89,15 +102,21 @@ class Alerter:
 
     def telegram_item(self, item: dict, warm: int) -> None:
         text = format_item(item, warm)
+        extra = {}
+        if item.get("sleutel"):
+            # Knoppies onder elke vonds: merk of verberg dit sommer van jou foon af.
+            extra["reply_markup"] = item_buttons(item["sleutel"], item.get("status", "nuut"))
         if item.get("beeld"):
             try:
                 self._tg("sendPhoto", chat_id=self.tg["chat_id"], photo=item["beeld"],
-                         caption=text[:1020], parse_mode="HTML")
+                         caption=text[:1020], parse_mode="HTML", **extra)
                 time.sleep(0.4)
                 return
             except Exception:  # noqa: BLE001 - foto het misluk, stuur gewone teks
                 pass
-        self.telegram_text(text)
+        self._tg("sendMessage", chat_id=self.tg["chat_id"], text=text, parse_mode="HTML",
+                 disable_web_page_preview=False, **extra)
+        time.sleep(0.4)
 
     # ---------- E-pos ----------
     def email(self, subject: str, body_html: str) -> None:

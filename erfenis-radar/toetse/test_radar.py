@@ -280,6 +280,9 @@ class WebPanelTests(unittest.TestCase):
         self.assertEqual(ctx.exception.code, 403)
         with self.assertRaises(urllib.error.HTTPError) as ctx:
             self.call("/api/status", headers={"Host": "evil.example"})
+        self.assertEqual(ctx.exception.code, 401)  # vreemde gasheer = nie jou rekenaar nie: koppel eers
+        with self.assertRaises(urllib.error.HTTPError) as ctx:
+            self.call("/api/skandeer", {}, headers={"Host": "evil.example"})
         self.assertEqual(ctx.exception.code, 403)
 
     def test_smart_add_source_and_telegram_link(self):

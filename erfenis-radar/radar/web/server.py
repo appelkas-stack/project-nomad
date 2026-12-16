@@ -1,15 +1,21 @@
-"""Plaaslike kontrolepaneel: 'n klein webbediener op http://localhost:8765 (net op jou rekenaar)."""
+"""Kontrolepaneel: 'n klein webbediener op http://localhost:8765.
+
+Verstek: net jou eie rekenaar het toegang. Met "Foon-toegang" aan luister dit ook op die
+plaaslike netwerk, maar dan moet elke ander toestel eers met die QR-kode of PIN koppel."""
 
 from __future__ import annotations
 
+import hashlib
+import html
 import json
 import re
 import threading
+from http import cookies
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
-from .. import __version__, config
+from .. import __version__, config, foon
 from ..alerts import Alerter, telegram_find_chat_id
 from ..bronne import domain_of, outo
 from ..db import Database
@@ -26,11 +32,36 @@ def _slug(text: str) -> str:
     return s[:40] or "bron"
 
 
+PUBLIC_FILES = {
+    "/ikoon-180.png": "image/png",
+    "/ikoon-192.png": "image/png",
+    "/ikoon-512.png": "image/png",
+}
+
+LOGIN_HTML = """<!DOCTYPE html><html lang="af"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#2f5d46">
+<link rel="apple-touch-icon" href="/ikoon-180.png"><title>Erfenis-Radar — koppel</title>
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#2f5d46;
+font:18px/1.5 system-ui,-apple-system,sans-serif;color:#2a2418}form{background:#fffdf8;border-radius:18px;padding:28px 24px;
+width:min(92vw,380px);box-shadow:0 10px 40px rgba(0,0,0,.25);text-align:center}h1{margin:0 0 6px;font-size:24px}
+p{color:#6d624f;font-size:16px}input{font:inherit;font-size:30px;letter-spacing:10px;text-align:center;width:100%;
+padding:12px;border:2px solid #e3d9c6;border-radius:12px;box-sizing:border-box}button{margin-top:16px;width:100%;
+font:inherit;font-weight:600;padding:14px;border:0;border-radius:12px;background:#a87a22;color:#fff}
+.err{color:#b3402a;font-weight:600}</style></head><body>
+<form method="post" action="/koppel"><img src="/ikoon-180.png" width="72" height="72" alt="" style="border-radius:16px">
+<h1>Erfenis-Radar</h1><p>Tik die 6-syfer PIN wat op jou rekenaar se paneel wys (Instellings → iPhone).</p>
+{fout}<input name="pin" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" autofocus required>
+<button type="submit">Koppel my iPhone</button></form></body></html>"""
+
+
 class App:
     def __init__(self, db: Database, scanner: Scanner, port: int):
         self.db = db
         self.scanner = scanner
         self.port = port
+        self.manager = None  # ServerManager, vir foon-toegang aan/af
+        self.pin_guard = foon.PinGuard()
 
     # ---------- helpers ----------
     def thresholds(self):
@@ -62,6 +93,7 @@ class App:
             "epos_gereed": alerter.email_ready,
             "aantal_bronne": len(bronne),
             "bronne_met_probleme": probleme,
+            "foon_aktief": bool((settings.get("foon") or {}).get("aktief")),
             "log": self.db.recent_log(12),
         }
 
@@ -189,10 +221,35 @@ class App:
 
     def instellings_post(self, body):
         current = config.load("instellings")
-        current.update({k: v for k, v in body.items() if not k.startswith("_")})
+        current.update({k: v for k, v in body.items() if not k.startswith("_") and k != "foon"})
         config.save("instellings", current)
         self.scanner.reload()
         return {"ok": True}
+
+    # ---------- foon ----------
+    def foon_get(self, _q):
+        info = foon.ensure_secrets()
+        url = foon.link_url(self.port)
+        return {
+            "aktief": bool(info.get("aktief")),
+            "url": url,
+            "adres": f"http://{foon.lan_ip()}:{self.port}",
+            "pin": info.get("pin"),
+            "qr": foon.qr_svg(url),
+        }
+
+    def foon_post(self, body):
+        settings = config.load("instellings")
+        settings.setdefault("foon", {})["aktief"] = bool(body.get("aktief"))
+        config.save("instellings", settings)
+        foon.ensure_secrets()
+        if self.manager:
+            self.manager.apply_later(bool(body.get("aktief")))
+        return {"ok": True}
+
+    def foon_nuut(self, _body):
+        foon.new_secrets()
+        return self.foon_get({})
 
     def skandeer(self, _body):
         started = self._scan_async()
@@ -205,7 +262,10 @@ class App:
         try:
             found = telegram_find_chat_id(token)
         except Exception as exc:  # noqa: BLE001
-            raise ValueError(f"Telegram: {exc}") from exc
+            found = self._bot_seen_chat(token)
+            if not found:
+                raise ValueError(f"Telegram: {exc}") from exc
+        found = found or self._bot_seen_chat(token)
         if not found:
             raise ValueError("Geen boodskap gevind nie. Stuur eers 'hallo' vir jou bot in Telegram en probeer weer.")
         chat_id, naam = found
@@ -214,6 +274,16 @@ class App:
         config.save("instellings", settings)
         self.scanner.reload()
         return {"ok": True, "chat_id": chat_id, "naam": naam}
+
+    def _bot_seen_chat(self, token: str):
+        # As die radar se Telegram-bot reeds loop, het hy die boodskap self gelees en onthou.
+        try:
+            seen = json.loads(self.db.get_meta("telegram_laaste_chat") or "{}")
+        except ValueError:
+            return None
+        if seen.get("id") and seen.get("token") == hashlib.sha1(token.encode()).hexdigest()[:12]:
+            return str(seen["id"]), seen.get("naam", "")
+        return None
 
     def telegram_toets(self, _body):
         alerter = Alerter(config.load("instellings"))
@@ -237,6 +307,7 @@ def make_handler(app: App):
         "/api/soeklys": app.soeklys_get,
         "/api/bronne": app.bronne_get,
         "/api/instellings": app.instellings_get,
+        "/api/foon": app.foon_get,
     }
     post_routes = {
         "/api/vondste/status": app.vonds_status,
@@ -251,6 +322,8 @@ def make_handler(app: App):
         "/api/telegram/chat-id": app.telegram_chat_id,
         "/api/telegram/toets": app.telegram_toets,
         "/api/epos/toets": app.epos_toets,
+        "/api/foon": app.foon_post,
+        "/api/foon/nuwe-sleutel": app.foon_nuut,
     }
     allowed_hosts = {f"localhost:{app.port}", f"127.0.0.1:{app.port}"}
 
@@ -271,14 +344,68 @@ def make_handler(app: App):
             self.end_headers()
             self.wfile.write(body)
 
-        def _host_ok(self) -> bool:
-            # Beskerm teen "DNS rebinding": net die paneel op jou eie rekenaar mag dit gebruik.
-            return (self.headers.get("Host") or "") in allowed_hosts
+        def _is_local(self) -> bool:
+            # Jou eie rekenaar. Die Host-toets beskerm teen "DNS rebinding"-aanvalle.
+            ip = self.client_address[0]
+            return (ip.startswith("127.") or ip in ("::1", "::ffff:127.0.0.1")) and \
+                (self.headers.get("Host") or "") in allowed_hosts
+
+        def _cookie(self) -> str | None:
+            jar = cookies.SimpleCookie()
+            try:
+                jar.load(self.headers.get("Cookie") or "")
+            except cookies.CookieError:
+                return None
+            return jar[foon.COOKIE].value if foon.COOKIE in jar else None
+
+        def _authorized(self) -> bool:
+            return self._is_local() or foon.valid_session(self._cookie())
+
+        def _redirect(self, location: str, cookie_value: str | None = None):
+            self.send_response(302)
+            self.send_header("Location", location)
+            if cookie_value:
+                self.send_header("Set-Cookie", f"{foon.COOKIE}={cookie_value}; Max-Age=31536000; Path=/; "
+                                               "HttpOnly; SameSite=Lax")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+
+        def _login_page(self, fout: str = ""):
+            msg = f'<p class="err">{html.escape(fout)}</p>' if fout else ""
+            return self._send(200, LOGIN_HTML.replace("{fout}", msg).encode("utf-8"), "text/html; charset=utf-8")
+
+        def _manifest(self):
+            start = "/"
+            if self._authorized() and not self._is_local():
+                # Die tuisskerm-app op 'n iPhone het sy eie "koekies"; met hierdie begin-adres
+                # koppel dit outomaties die eerste keer dat jy dit oopmaak.
+                key = (config.load("instellings").get("foon") or {}).get("sleutel", "")
+                start = f"/koppel?sleutel={key}"
+            manifest = {
+                "name": "Erfenis-Radar", "short_name": "Radar", "start_url": start, "scope": "/",
+                "display": "standalone", "background_color": "#f5f0e6", "theme_color": "#2f5d46",
+                "icons": [{"src": "/ikoon-192.png", "sizes": "192x192", "type": "image/png"},
+                          {"src": "/ikoon-512.png", "sizes": "512x512", "type": "image/png"}],
+            }
+            return self._send(200, json.dumps(manifest).encode("utf-8"), "application/manifest+json")
 
         def do_GET(self):  # noqa: N802
-            if not self._host_ok():
-                return self._send(403, {"fout": "Verbode"})
             parts = urlsplit(self.path)
+            if parts.path in PUBLIC_FILES:
+                return self._send(200, (STATIC / parts.path.lstrip("/")).read_bytes(), PUBLIC_FILES[parts.path])
+            if parts.path == "/manifest.webmanifest":
+                return self._manifest()
+            if parts.path == "/koppel":
+                key = parse_qs(parts.query).get("sleutel", [""])[0]
+                if key and foon.valid_key(key):
+                    return self._redirect("/", cookie_value=key)
+                if self._authorized():
+                    return self._redirect("/")
+                return self._login_page("Hierdie skakel is nie meer geldig nie." if key else "")
+            if not self._authorized():
+                if parts.path.startswith("/api/"):
+                    return self._send(401, {"fout": "Koppel eers hierdie toestel (PIN)."})
+                return self._redirect("/koppel")
             if parts.path in ("/", "/index.html"):
                 return self._send(200, (STATIC / "index.html").read_bytes(), "text/html; charset=utf-8")
             handler = get_routes.get(parts.path)
@@ -291,7 +418,9 @@ def make_handler(app: App):
                 return self._send(500, {"fout": str(exc)})
 
         def do_POST(self):  # noqa: N802
-            if not self._host_ok() or self.headers.get("X-Radar") != "1":
+            if urlsplit(self.path).path == "/koppel":
+                return self._login_post()
+            if not self._authorized() or self.headers.get("X-Radar") != "1":
                 return self._send(403, {"fout": "Verbode"})
             handler = post_routes.get(urlsplit(self.path).path)
             if not handler:
@@ -307,7 +436,64 @@ def make_handler(app: App):
             except Exception as exc:  # noqa: BLE001
                 return self._send(500, {"fout": str(exc)})
 
+        def _login_post(self):
+            length = min(int(self.headers.get("Content-Length") or 0), 4096)
+            form = parse_qs(self.rfile.read(length).decode("utf-8", errors="ignore"))
+            pin = (form.get("pin") or [""])[0]
+            client = self.client_address[0]
+            if app.pin_guard.locked(client):
+                return self._login_page("Te veel verkeerde pogings. Probeer oor 15 minute weer.")
+            settings = config.load("instellings")
+            if not (settings.get("foon") or {}).get("aktief"):
+                return self._login_page("Foon-toegang is afgeskakel op die rekenaar.")
+            if app.pin_guard.check(client, pin):
+                return self._redirect("/", cookie_value=settings["foon"]["sleutel"])
+            return self._login_page("Verkeerde PIN — probeer weer.")
+
     return Handler
+
+
+class ServerManager:
+    """Hou die webbediener aan die gang; skakel tussen "net hierdie rekenaar" en "ook my foon"."""
+
+    def __init__(self, db: Database, scanner: Scanner, port: int):
+        self.port = port
+        self.app = App(db, scanner, port)
+        self.app.manager = self
+        self.httpd: ThreadingHTTPServer | None = None
+        self.host: str | None = None
+        self._lock = threading.Lock()
+
+    def start(self, lan: bool) -> str:
+        host = "0.0.0.0" if lan else "127.0.0.1"
+        with self._lock:
+            if self.httpd is not None and self.host == host:
+                return host
+            if self.httpd is not None:
+                self.httpd.shutdown()
+                self.httpd.server_close()
+                self.httpd = None
+            try:
+                httpd = ThreadingHTTPServer((host, self.port), make_handler(self.app))
+            except OSError as exc:
+                self.app.db.log(f"Kon nie foon-toegang begin nie ({exc}); net hierdie rekenaar het toegang.", "fout")
+                host = "127.0.0.1"
+                httpd = ThreadingHTTPServer((host, self.port), make_handler(self.app))
+            httpd.daemon_threads = True
+            threading.Thread(target=httpd.serve_forever, name="radar-web", daemon=True).start()
+            self.httpd, self.host = httpd, host
+            return host
+
+    def apply_later(self, lan: bool) -> None:
+        # 'n Oomblik wag sodat die huidige antwoord eers by die blaaier uitkom.
+        threading.Timer(0.6, self.start, args=(lan,)).start()
+
+    def stop(self) -> None:
+        with self._lock:
+            if self.httpd is not None:
+                self.httpd.shutdown()
+                self.httpd.server_close()
+                self.httpd = None
 
 
 def serve(db: Database, scanner: Scanner, port: int = 8765) -> ThreadingHTTPServer:

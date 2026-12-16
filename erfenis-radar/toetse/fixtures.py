@@ -71,6 +71,7 @@ class FakeWeb:
         self.extra_lot = False
         self.broken = False
         self.telegram_calls: list[tuple[str, dict]] = []
+        self.telegram_updates: list[dict] = []  # wat die nagemaakte bot se getUpdates teruggee
         fake = self
 
         class H(BaseHTTPRequestHandler):
@@ -124,6 +125,9 @@ class FakeWeb:
                 if path.startswith("/bot"):
                     method = path.rsplit("/", 1)[-1]
                     fake.telegram_calls.append((method, body))
+                    if method == "getUpdates":
+                        result, fake.telegram_updates = fake.telegram_updates, []
+                        return self._send(200, json.dumps({"ok": True, "result": result}), "application/json")
                     if method == "sendPhoto":
                         return self._send(200, json.dumps({"ok": False, "description": "foto kan nie gelaai word"}),
                                           "application/json")

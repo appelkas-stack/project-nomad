@@ -2,8 +2,16 @@
 <html lang="af">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#2f5d46">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Radar">
+<link rel="apple-touch-icon" href="/ikoon-180.png">
+<link rel="icon" type="image/png" href="/ikoon-192.png">
+<link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
 <title>Erfenis-Radar</title>
 <style>
   :root {
@@ -81,7 +89,77 @@
   #topicFilter { max-width: 260px; }
   #searchBox { min-width: 200px; flex: 1; max-width: 320px; }
   td.nowrap { white-space: nowrap; }
-  @media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
+  @media (max-width: 900px) { .cols, .cols.even { grid-template-columns: 1fr; } }
+  nav .ic { font-size: inherit; }
+  .phone { display: grid; grid-template-columns: auto 1fr; gap: 22px; align-items: start; }
+  .qr { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 8px; line-height: 0; }
+  .qr svg { width: 220px; height: 220px; }
+  .pin { font-size: 30px; letter-spacing: 6px; font-weight: 700; color: var(--green); }
+  .linkbox { font-family: ui-monospace, Menlo, monospace; font-size: 13px; word-break: break-all; background: #f3ecdd; padding: 6px 10px; border-radius: 8px; }
+  .cmds { columns: 2; column-gap: 24px; font-size: 15px; padding-left: 18px; }
+  .cmds li { margin-bottom: 4px; break-inside: avoid; }
+  .onlymobile { display: none; }
+  .chips { display: contents; }
+  .toolbar .spacer { order: 9; }
+  .markall { order: 10; }
+  #newName { width: 220px; }
+  .share-ic { width: 17px; height: 20px; vertical-align: -3px; }
+
+  /* ---------- iPhone / klein skerms ---------- */
+  @media (max-width: 700px) {
+    body { font-size: 16px; -webkit-text-size-adjust: 100%; }
+    header { padding: calc(10px + env(safe-area-inset-top)) 14px 10px; gap: 8px 10px; }
+    header h1 { font-size: 20px; flex: 1; }
+    header h1 small { display: none; }
+    header .spacer { display: none; }
+    header button.primary { padding: 7px 12px; font-size: 15px; }
+    .pill { order: 3; width: 100%; font-size: 13.5px; padding: 4px 12px; min-width: 0; }
+    #statusText { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    .hm { display: none; }
+    nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; padding: 0 4px env(safe-area-inset-bottom);
+          display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; border-top: 1px solid var(--line); border-bottom: 0;
+          background: rgba(255,253,248,.96); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 -2px 12px rgba(60,45,20,.08); }
+    nav button { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 8px 2px 6px; font-size: 11.5px;
+                 border-bottom: 0; border-top: 3px solid transparent; position: relative; }
+    nav button.on { border-top-color: var(--gold); font-weight: 600; }
+    nav .ic { font-size: 23px; line-height: 1.1; }
+    nav .badge { position: absolute; top: 3px; left: 54%; font-size: 11px; padding: 0 6px; margin: 0; }
+    main { padding: 14px 12px calc(84px + env(safe-area-inset-bottom)); }
+    .tiles { grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+    .tile { padding: 7px 4px; text-align: center; border-radius: 12px; }
+    .tile b { font-size: 21px; }
+    .tile span { font-size: 12.5px; white-space: nowrap; }
+    .toolbar { gap: 8px; margin-bottom: 12px; }
+    .chips { display: flex; gap: 7px; overflow-x: auto; flex-wrap: nowrap; width: calc(100% + 24px); margin: 0 -12px;
+             padding: 0 12px 2px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chips > * { flex: none; }
+    .toolbar .chip, .markall { padding: 6px 12px; font-size: 14px; border-radius: 999px; }
+    #topicFilter, #searchBox { max-width: none; min-width: 0; flex: 1 1 0; font-size: 16px; padding: 8px 10px; }
+    .toolbar .spacer { display: none; }
+    #newUrl, #newName { flex: 1 1 100% !important; width: 100% !important; }
+    .grid { grid-template-columns: 1fr; gap: 12px; }
+    .thumb { height: 200px; }
+    .thumb.noimg { height: 74px; font-size: 30px; }
+    .actions .btn, .actions button { padding: 9px 12px; font-size: 15px; flex: 1; justify-content: center; }
+    .panel { padding: 14px; border-radius: 12px; }
+    .panel h2 { font-size: 18px; }
+    input[type=text], input[type=search], input[type=url], input[type=number], input[type=password], input[type=email], select, textarea { font-size: 16px; }
+    .row > input[type=url], .row > input[type=text].grow { min-width: 0; width: 100%; }
+    .row input[type=email], .row input[type=password], #mailServer { width: 100% !important; }
+    #tab-bronne table, #tab-bronne tbody, #tab-bronne tr, #tab-bronne td { display: block; width: 100%; }
+    #tab-bronne thead { display: none; }
+    #tab-bronne tr { border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; margin-bottom: 10px; background: #fff; }
+    #tab-bronne td { border: 0; padding: 4px 0; }
+    #tab-bronne td:nth-child(4)::before { content: "Vondste: "; color: var(--muted); }
+    #tab-bronne td:nth-child(2) { color: var(--muted); font-size: 14px; }
+    .phone { grid-template-columns: 1fr; }
+    .qr { justify-self: center; }
+    .cmds { columns: 1; }
+    .toast { bottom: calc(88px + env(safe-area-inset-bottom)); }
+    .onlymobile { display: block; }
+    .onlydesktop { display: none; }
+  }
   label.sw { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 15px; color: var(--muted); }
   label.sw input { width: 20px; height: 20px; accent-color: var(--green); }
   table { width: 100%; border-collapse: collapse; }
@@ -109,11 +187,11 @@
   <button class="primary" id="scanBtn" onclick="scanNow()">🔄 Skandeer nou</button>
 </header>
 <nav id="tabs">
-  <button data-tab="vondste" class="on">🏺 Vondste <span class="badge hidden" id="newBadge"></span></button>
-  <button data-tab="soeklys">📜 My soeklys</button>
-  <button data-tab="bronne">🏛 Bronne <span class="badge hidden" id="srcBadge"></span></button>
-  <button data-tab="instellings">⚙️ Instellings</button>
-  <button data-tab="hulp">❓ Hulp</button>
+  <button data-tab="vondste" class="on"><span class="ic">🏺</span> Vondste <span class="badge hidden" id="newBadge"></span></button>
+  <button data-tab="soeklys"><span class="ic">📜</span> Soeklys</button>
+  <button data-tab="bronne"><span class="ic">🏛</span> Bronne <span class="badge hidden" id="srcBadge"></span></button>
+  <button data-tab="instellings"><span class="ic">⚙️</span> Instellings</button>
+  <button data-tab="hulp"><span class="ic">❓</span> Hulp</button>
 </nav>
 
 <main>
@@ -123,21 +201,23 @@
       📱 <b>Kry vondste direk op jou foon:</b> gaan na <a href="#" onclick="showTab('instellings');return false">Instellings</a> en koppel Telegram (5 minute, gratis).
     </div>
     <div class="tiles">
-      <div class="tile" onclick="setFilter('nuut')"><b id="tNew">–</b><span>Nuut (nog nie gesien nie)</span></div>
-      <div class="tile" onclick="setFilter('warm')"><b id="tWarm">–</b><span>🔥 Warm vondste</span></div>
+      <div class="tile" onclick="setFilter('nuut')"><b id="tNew">–</b><span>Nuut<span class="hm"> (nog nie gesien nie)</span></span></div>
+      <div class="tile" onclick="setFilter('warm')"><b id="tWarm">–</b><span>🔥 Warm<span class="hm"> vondste</span></span></div>
       <div class="tile" onclick="setFilter('gemerk')"><b id="tStar">–</b><span>⭐ Gemerk</span></div>
-      <div class="tile" onclick="setFilter('alles')"><b id="tAll">–</b><span>Alle vondste · <span id="tToday">–</span> in 24 uur</span></div>
+      <div class="tile" onclick="setFilter('alles')"><b id="tAll">–</b><span>Alles<span class="hm"> · <span id="tToday">–</span> in 24 uur</span></span></div>
     </div>
     <div class="toolbar">
-      <span class="chip on" data-f="alles">Alles</span>
-      <span class="chip" data-f="nuut">Nuut</span>
-      <span class="chip" data-f="warm">🔥 Warm</span>
-      <span class="chip" data-f="gemerk">⭐ Gemerk</span>
-      <span class="chip" data-f="verberg">Verborge</span>
+      <div class="chips">
+        <span class="chip on" data-f="alles">Alles</span>
+        <span class="chip" data-f="nuut">Nuut</span>
+        <span class="chip" data-f="warm">🔥 Warm</span>
+        <span class="chip" data-f="gemerk">⭐ Gemerk</span>
+        <span class="chip" data-f="verberg">Verborge</span>
+        <button class="markall" onclick="markAllRead()">✓ <span class="hm">Merk </span>alles<span class="hm"> as</span> gesien</button>
+      </div>
       <select id="topicFilter"><option value="">Alle onderwerpe</option></select>
       <input type="search" id="searchBox" placeholder="Soek in vondste…">
       <div class="spacer"></div>
-      <button onclick="markAllRead()">✓ Merk alles as gesien</button>
     </div>
     <div class="grid" id="finds"></div>
     <div class="empty hidden" id="findsEmpty"><b>Nog niks hier nie</b>Die radar soek. Nuwe vondste verskyn outomaties hier.</div>
@@ -173,7 +253,7 @@
         (Shopify, WooCommerce, RSS of gewone bladsy). Wenk: 'n bladsy met die <i>nuutste</i> items (bv. "nuwe voorraad" of 'n kategorie) werk die beste.</p>
       <div class="row">
         <input type="url" id="newUrl" placeholder="https://www.voorbeeld-antiek.co.za/collections/militaria">
-        <input type="text" id="newName" placeholder="Naam (opsioneel)" style="width:220px">
+        <input type="text" id="newName" placeholder="Naam (opsioneel)">
         <button class="primary" id="addBtn" onclick="addSource()">✨ Slim byvoeg</button>
       </div>
       <p class="small" id="addResult"></p>
@@ -192,6 +272,34 @@
 
   <!-- ================= INSTELLINGS ================= -->
   <section id="tab-instellings" class="hidden">
+    <div class="panel" id="phonePanel">
+      <h2>📲 Gebruik op jou iPhone</h2>
+      <p class="hint">Sit Erfenis-Radar as 'n app op jou iPhone se tuisskerm. Die rekenaar moet aan wees met die radar oop, en die foon
+        moet op <b>dieselfde Wi-Fi</b> wees.</p>
+      <label class="sw" style="font-size:17px;color:var(--ink)"><input type="checkbox" id="phoneOn" onchange="togglePhone(this.checked)"> <b>Foon-toegang aan</b></label>
+      <div id="phoneOff" class="small" style="margin-top:8px">Af: net hierdie rekenaar kan die paneel oopmaak.</div>
+      <div id="phoneBox" class="hidden" style="margin-top:14px">
+        <p class="note hidden" id="phoneHere">✓ Hierdie foon is gekoppel. Nog nie op jou tuisskerm nie? Volg stap 1 hieronder.</p>
+        <div class="phone">
+          <div class="qr onlydesktop" id="phoneQr"></div>
+          <div>
+            <ol class="steps">
+              <li class="onlydesktop">Maak jou iPhone se <b>Kamera</b> oop en rig dit op die QR-kode. Tik die geel skakel wat verskyn.</li>
+              <li>In Safari: tik <b>Deel</b> <svg class="share-ic" viewBox="0 0 17 20" fill="none" stroke="#2f7cf6" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-label="Deel-knoppie"><path d="M8.5 12.5V1.5M5 5l3.5-3.5L12 5"/><path d="M5.5 8H2.5v10.5h12V8h-3"/></svg>
+                (die vierkantjie met die pyltjie op) → <b>Voeg by tuisskerm</b> → <b>Voeg by</b>.</li>
+              <li>Klaar! Tik die nuwe <img src="/ikoon-180.png" alt="" width="22" height="22" style="vertical-align:-5px;border-radius:5px"> <b>Radar</b>-ikoon op jou tuisskerm.
+                Vra dit 'n PIN, tik: <span class="pin" id="phonePin">——</span></li>
+            </ol>
+            <p class="small">Of tik hierdie adres self in Safari: <span class="linkbox" id="phoneAddr"></span></p>
+            <p class="small">🔥 <b>Windows:</b> vra die rekenaar of Python op die netwerk mag kommunikeer? Kies <b>Allow / Toelaat</b> (privaat netwerk).</p>
+            <p class="small">🌍 <b>Weg van die huis?</b> Telegram-opdragte werk oral (sien onder). Vir die volle paneel oral: installeer die gratis
+              <b>Tailscale</b>-app op die rekenaar én iPhone, en gebruik die rekenaar se Tailscale-adres met poort <span id="phonePort">8765</span>.</p>
+            <div class="row"><button onclick="newPhoneKey()">🔑 Nuwe PIN &amp; sleutel</button>
+              <span class="small">(as jou foon verlore is — alle fone moet dan weer koppel)</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
     <div class="panel">
       <h2>📱 Telegram — kry vondste onmiddellik op jou foon</h2>
       <p class="hint">Gratis en die vinnigste. Doen dit een keer:</p>
@@ -203,6 +311,21 @@
         <li><button class="green" onclick="findChatId()">🔗 Koppel my foon</button> <span id="tgStatus" class="small"></span></li>
         <li><button onclick="testTelegram()">📨 Stuur toetsboodskap</button></li>
       </ol>
+      <h3>💬 Beheer die radar van oral af — tik in jou bot se Telegram-gesprek:</h3>
+      <ul class="cmds">
+        <li><kbd>/warm</kbd> — net die warm vondste 🔥</li>
+        <li><kbd>/nuut</kbd> — nuutste vondste</li>
+        <li><kbd>/gemerk</kbd> — jou ⭐ gemerkte stukke</li>
+        <li><kbd>/soek kruger brief</kbd> — soek in vondste</li>
+        <li><kbd>/status</kbd> — hoe gaan dit met die radar</li>
+        <li><kbd>/skandeer</kbd> — skandeer nou</li>
+        <li><kbd>/voeg https://…</kbd> — hou 'n nuwe werf dop</li>
+        <li><kbd>/woord voortrekker kis</kbd> — nuwe sleutelwoord</li>
+        <li><kbd>/stil</kbd> — stil ure aan/af</li>
+        <li><kbd>/app</kbd> — skakel vir die iPhone-app</li>
+      </ul>
+      <p class="small">💡 Sien jy 'n werf in Safari wat die radar moet dophou? Tik <b>Deel → Telegram →</b> jou bot. Onder elke vonds is
+        <b>⭐ Merk</b> en <b>✕ Verberg</b> knoppies.</p>
     </div>
     <div class="panel">
       <h2>🔔 Wanneer moet ek jou laat weet?</h2>
@@ -300,6 +423,7 @@ function ago(iso) {
 async function api(path, body) {
   const opt = body === undefined ? {} : { method: 'POST', headers: {'Content-Type': 'application/json', 'X-Radar': '1'}, body: JSON.stringify(body) };
   const r = await fetch(path, opt);
+  if (r.status === 401) { location.href = '/koppel'; throw new Error('Koppel eers hierdie foon'); }
   const data = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(data.fout || ('Fout ' + r.status));
   return data;
@@ -375,7 +499,7 @@ function cardHtml(v) {
   const terms = (v.terme || []).slice(0, 7).map(t => `<span class="term ${String(t).startsWith('−') ? 'neg' : ''}">${esc(t)}</span>`).join('');
   const starred = v.status === 'gemerk';
   return `<article class="card ${warm ? 'warm' : ''} ${v.status === 'nuut' ? 'new' : ''}" data-k="${safeId(v.sleutel)}">
-    <div class="thumb">${iconFor(v.onderwerpe)}${img}<span class="score ${warm ? 'warm' : ''}">${warm ? '🔥 ' : ''}${v.telling}</span></div>
+    <div class="thumb${img ? '' : ' noimg'}">${iconFor(v.onderwerpe)}${img}<span class="score ${warm ? 'warm' : ''}">${warm ? '🔥 ' : ''}${v.telling}</span></div>
     <div class="body">
       <a class="title" href="${esc(safeUrl(v.url))}" target="_blank" rel="noopener noreferrer" onclick="setStatus('${safeId(v.sleutel)}','gesien',true)">${esc(v.titel || v.url)}</a>
       ${v.prys ? `<div class="price">${esc(v.prys)}</div>` : ''}
@@ -506,6 +630,7 @@ async function loadSettings() {
   const m = s.epos || {};
   $('mailOn').checked = !!m.aktief; $('mailServer').value = m.bediener || ''; $('mailPort').value = m.poort || 587;
   $('mailUser').value = m.gebruiker || ''; $('mailPass').value = m.wagwoord || ''; $('mailTo').value = m.aan || '';
+  loadPhone();
   refreshStatus();
 }
 function collectSettings() {
@@ -522,6 +647,31 @@ async function saveSettings() { try { await api('/api/instellings', collectSetti
 async function findChatId() {
   try { const r = await api('/api/telegram/chat-id', { token: $('tgToken').value.trim() });
     toast(`Gekoppel aan ${r.naam || 'jou foon'} ✓ — stuur nou 'n toetsboodskap.`); loadSettings(); }
+  catch (e) { toast(e.message, true); }
+}
+/* ---------- iPhone ---------- */
+const ON_THIS_PC = ['localhost', '127.0.0.1'].includes(location.hostname);
+async function loadPhone() {
+  try {
+    const f = await api('/api/foon');
+    $('phoneOn').checked = f.aktief;
+    $('phoneBox').classList.toggle('hidden', !f.aktief);
+    $('phoneOff').classList.toggle('hidden', f.aktief);
+    $('phoneQr').innerHTML = f.qr || '<p class="small" style="line-height:1.4;padding:10px">QR-kode nie beskikbaar nie — tik die adres hiernaas in.</p>';
+    $('phonePin').textContent = f.pin; $('phoneAddr').textContent = f.adres; $('phonePort').textContent = f.adres.split(':').pop();
+    $('phoneHere').classList.toggle('hidden', ON_THIS_PC);
+  } catch (e) { toast(e.message, true); }
+}
+async function togglePhone(on) {
+  if (!on && !ON_THIS_PC && !confirm('As jy foon-toegang afskakel, kan hierdie foon nie meer inkom nie. Seker?')) { $('phoneOn').checked = true; return; }
+  try { await api('/api/foon', { aktief: on });
+    toast(on ? 'Foon-toegang aan ✓ — skandeer die QR-kode met jou iPhone.' : 'Foon-toegang af.');
+    setTimeout(loadPhone, 900); }
+  catch (e) { toast(e.message, true); }
+}
+async function newPhoneKey() {
+  if (!confirm('Nuwe PIN en sleutel maak? Alle gekoppelde fone moet dan weer koppel.')) return;
+  try { await api('/api/foon/nuwe-sleutel', {}); toast('Nuwe PIN gemaak ✓'); if (ON_THIS_PC) loadPhone(); else location.href = '/koppel'; }
   catch (e) { toast(e.message, true); }
 }
 async function testTelegram() { try { await api('/api/instellings', collectSettings()); await api('/api/telegram/toets', {}); toast('Toetsboodskap gestuur — kyk op jou foon 📱'); } catch (e) { toast(e.message, true); } }

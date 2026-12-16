@@ -34,7 +34,8 @@ def _port_busy(port: int) -> bool:
 
 
 def cmd_begin(args) -> int:
-    from .web.server import serve
+    from .telegram_bot import start_bot
+    from .web.server import ServerManager
 
     settings = config.load("instellings")
     port = int(args.poort or settings.get("poort", 8765))
@@ -46,12 +47,17 @@ def cmd_begin(args) -> int:
         return 0
     db = _db()
     scanner = Scanner(db)
-    httpd = serve(db, scanner, port)
-    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    manager = ServerManager(db, scanner, port)
+    foon_aan = bool((settings.get("foon") or {}).get("aktief"))
+    host = manager.start(lan=foon_aan)
     start_background(scanner)
+    bot = start_bot(manager.app)
     print("=" * 60)
     print(f"  🪰 Erfenis-Radar {__version__} is aan diens")
     print(f"  Kontrolepaneel: {url}")
+    if host == "0.0.0.0":
+        from . import foon
+        print(f"  iPhone (selfde Wi-Fi): http://{foon.lan_ip()}:{port}  (PIN in Instellings)")
     print(f"  Data: {config.data_dir()}")
     print("  Los hierdie venster oop. Druk Ctrl+C om te stop.")
     print("=" * 60)
@@ -64,7 +70,8 @@ def cmd_begin(args) -> int:
         print("\nRadar gestop. Totsiens!")
         scanner.stop_event.set()
         scanner.wake_event.set()
-        httpd.shutdown()
+        bot.stop_event.set()
+        manager.stop()
     return 0
 
 
