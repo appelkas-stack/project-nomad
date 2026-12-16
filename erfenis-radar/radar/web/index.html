@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#2f5d46">
+<meta name="theme-color" content="#2a190d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -12,199 +12,332 @@
 <link rel="apple-touch-icon" href="/ikoon-180.png">
 <link rel="icon" type="image/png" href="/ikoon-192.png">
 <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
+<link rel="stylesheet" href="/fonte/fonte.css">
 <title>Erfenis-Radar</title>
 <style>
+  /* ============ Die Argief: 'n biblioteeksaal (hout, koper, perkament) vir skatsoekers ============ */
   :root {
-    --bg: #f5f0e6; --surface: #fffdf8; --ink: #2a2418; --muted: #6d624f; --line: #e3d9c6;
-    --green: #2f5d46; --green-soft: #e4efe8; --gold: #a87a22; --gold-soft: #f6ecd6;
-    --red: #b3402a; --red-soft: #f8e3dd; --shadow: 0 1px 2px rgba(60,45,20,.06), 0 4px 14px rgba(60,45,20,.06);
+    --wood-0: #140c07; --wood-1: #1f140c; --wood-2: #2c1b10; --wood-3: #3d2616; --wood-4: #5a3820;
+    --brass: #c9a24a; --brass-lt: #f0d88a; --brass-dk: #8a6420; --gold-text: #e8c56d;
+    --parch: #f3e6c8; --parch-2: #eadab3; --parch-edge: #c9ad78; --ink: #2b1d12; --ink-2: #5a4630; --ink-3: #85704f;
+    --oxblood: #8e2a1c; --leaf: #2f5a3c; --leaf-lt: #3f7a52;
+    --serif: 'EB Garamond', Georgia, 'Times New Roman', serif;
+    --caps: 'Cinzel', 'Trajan Pro', Georgia, serif;
+    --type: 'Special Elite', 'Courier New', monospace;
+    --paper: radial-gradient(circle at 15% 8%, rgba(255,255,255,.55), transparent 42%),
+             radial-gradient(circle at 85% 95%, rgba(150,105,40,.20), transparent 55%),
+             radial-gradient(circle at 70% 30%, rgba(180,140,70,.08), transparent 35%);
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  a { color: var(--green); }
-  header { background: var(--green); color: #fff; padding: 14px 24px; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
-  header h1 { margin: 0; font-size: 24px; letter-spacing: .3px; }
-  header h1 small { font-weight: 400; opacity: .8; font-size: 15px; margin-left: 6px; }
-  .pill { background: rgba(255,255,255,.14); padding: 6px 14px; border-radius: 999px; font-size: 15px; display: flex; gap: 8px; align-items: center; }
-  .dot { width: 10px; height: 10px; border-radius: 50%; background: #7ee2a8; box-shadow: 0 0 0 3px rgba(126,226,168,.25); }
-  .dot.busy { background: #ffd36e; animation: pulse 1s infinite; }
-  @keyframes pulse { 50% { opacity: .35; } }
+  html { background: var(--wood-1); }
+  body { margin: 0; color: var(--parch); font: 18px/1.5 var(--serif); min-height: 100vh;
+    background:
+      radial-gradient(ellipse 70% 420px at 50% 0, rgba(255,190,100,.16), transparent 70%),
+      repeating-linear-gradient(90deg, rgba(255,235,200,.018) 0 1px, transparent 1px 7px, rgba(0,0,0,.05) 7px 9px, transparent 9px 23px),
+      linear-gradient(180deg, var(--wood-2), var(--wood-1) 600px, var(--wood-0)); background-attachment: fixed; }
+  a { color: var(--leaf); }
+
+  /* ---------- saal (kop) ---------- */
+  header.hall { position: relative; background: linear-gradient(180deg, #24160c, #160d07); border-bottom: 1px solid #000; }
+  .hall-top { display: flex; align-items: center; gap: 18px; padding: 16px 28px 12px; flex-wrap: wrap; position: relative; z-index: 2; }
+  .emblem { width: 58px; height: 58px; flex: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
+  .emblem.spin .needle { animation: sweep 2.4s linear infinite; transform-origin: 50px 50px; }
+  @keyframes sweep { to { transform: rotate(360deg); } }
+  .titles h1 { margin: 0; font: 700 34px/1 var(--caps); letter-spacing: 5px; text-transform: uppercase;
+    background: linear-gradient(180deg, #fff1c2 0%, #e8c56d 45%, #a97a26 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 2px 0 rgba(0,0,0,.65)); }
+  .motto { margin: 4px 0 0; font: italic 17px var(--serif); color: #cdb68a; letter-spacing: .3px; }
   .spacer { flex: 1; }
-  button, .btn { font: inherit; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 9px 16px; border-radius: 10px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
-  button:hover, .btn:hover { border-color: var(--gold); }
-  button.primary, .btn.primary { background: var(--gold); border-color: var(--gold); color: #fff; font-weight: 600; }
-  button.green { background: var(--green); border-color: var(--green); color: #fff; }
-  button.danger { color: var(--red); }
-  button:disabled { opacity: .5; cursor: default; }
-  header button.primary { background: #f0c35b; border-color: #f0c35b; color: #2a2418; }
-  nav { display: flex; gap: 4px; padding: 0 24px; background: var(--surface); border-bottom: 1px solid var(--line); overflow-x: auto; }
-  nav button { border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; padding: 14px 16px; font-size: 17px; color: var(--muted); white-space: nowrap; }
-  nav button.on { color: var(--ink); border-bottom-color: var(--gold); font-weight: 600; }
-  .badge { background: var(--red); color: #fff; border-radius: 999px; font-size: 13px; padding: 1px 8px; margin-left: 4px; }
-  main { max-width: 1280px; margin: 0 auto; padding: 22px 24px 60px; }
-  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 18px; }
-  .tile { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; box-shadow: var(--shadow); cursor: pointer; }
-  .tile b { display: block; font-size: 30px; line-height: 1.1; }
-  .tile span { color: var(--muted); font-size: 15px; }
-  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 18px; }
-  .chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 7px 14px; cursor: pointer; font-size: 15px; }
-  .chip.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .plaque { display: flex; align-items: center; gap: 10px; padding: 8px 16px; border-radius: 4px; font: 14.5px var(--type); color: #2b1d12;
+    background: linear-gradient(180deg, #f3dc95, #c9a24a 55%, #a5802e); box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 -2px 3px rgba(0,0,0,.25), 0 2px 5px rgba(0,0,0,.55);
+    border: 1px solid #6e4f17; max-width: 560px; }
+  .dot { width: 11px; height: 11px; border-radius: 50%; background: #2f7a45; box-shadow: 0 0 0 2px rgba(0,0,0,.25), 0 0 8px #5fd68a; flex: none; }
+  .dot.busy { background: #c0391f; box-shadow: 0 0 0 2px rgba(0,0,0,.25), 0 0 10px #ff7a4a; animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { opacity: .35; } }
+  .railing { height: 20px; position: relative; z-index: 1;
+    background: linear-gradient(#e2bd62, #9c7426) top/100% 4px no-repeat, linear-gradient(#7d5a1d, #7d5a1d) bottom/100% 2px no-repeat,
+      repeating-linear-gradient(90deg, transparent 0 12px, #0d0805 12px 15px, #3a2a14 15px 16px, transparent 16px 26px); }
+  .shelf { height: 70px; display: flex; align-items: flex-end; gap: 1px; padding: 6px 14px 0; overflow: hidden;
+    background: linear-gradient(180deg, #0c0704, #1a0f08); border-bottom: 11px solid #4a2d17;
+    box-shadow: inset 0 14px 20px rgba(0,0,0,.65), 0 3px 0 #2a180c, 0 10px 18px rgba(0,0,0,.55); }
+  .shelf i { flex: none; display: block; border-radius: 2px 2px 0 0; background-color: var(--c);
+    background-image: linear-gradient(90deg, rgba(0,0,0,.45), rgba(0,0,0,0) 25%, rgba(255,240,200,.16) 50%, rgba(0,0,0,0) 72%, rgba(0,0,0,.5)); }
+  .shelf i.b { background-image:
+      linear-gradient(180deg, transparent 10%, #d3ad5a 10% 12.5%, transparent 12.5% 16%, #d3ad5a 16% 17.5%, transparent 17.5% 78%, #d3ad5a 78% 80%, transparent 80%),
+      linear-gradient(90deg, rgba(0,0,0,.45), rgba(0,0,0,0) 25%, rgba(255,240,200,.16) 50%, rgba(0,0,0,0) 72%, rgba(0,0,0,.5)); }
+  .shelf i.t { transform: rotate(-9deg); transform-origin: bottom left; margin-left: 4px; }
+
+  /* ---------- knoppies ---------- */
+  button, .btn { font: 600 16px var(--serif); border: 1px solid #8a6a3a; background: linear-gradient(#fbf3de, #eadab3); color: var(--ink);
+    padding: 8px 16px; border-radius: 4px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 1px 2px rgba(0,0,0,.25); }
+  button:hover, .btn:hover { border-color: var(--brass-dk); filter: brightness(1.03); }
+  button:active, .btn:active { transform: translateY(1px); }
+  .brass, button.primary, .btn.primary { background: linear-gradient(180deg, #f6df98, #d0a648 45%, #a77d2c); border: 1px solid #5e4212; color: #2b1d12;
+    font-family: var(--caps); font-weight: 700; letter-spacing: 1px; text-shadow: 0 1px 0 rgba(255,255,255,.4);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.65), inset 0 -2px 3px rgba(0,0,0,.2), 0 2px 5px rgba(0,0,0,.45); }
+  .brass.big { font-size: 16px; padding: 11px 20px; }
+  button.green { background: linear-gradient(#3f7a52, #2a5236); border-color: #183520; color: #f6e3b4; font-family: var(--caps); letter-spacing: .5px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 2px 4px rgba(0,0,0,.35); }
+  button.danger { color: var(--oxblood); }
+  button:disabled { opacity: .55; cursor: default; }
+
+  /* ---------- oortjies ---------- */
+  nav { display: flex; gap: 2px; padding: 0 22px; background: linear-gradient(180deg, #3a2414, #24160c); border-bottom: 2px solid #000;
+    box-shadow: inset 0 1px 0 rgba(255,220,150,.12); overflow-x: auto; position: relative; }
+  nav button { background: none; border: 0; box-shadow: none; border-radius: 0; color: #cdb68a; font: 500 15.5px var(--caps); letter-spacing: 1.2px;
+    padding: 14px 16px 12px; white-space: nowrap; border-bottom: 3px solid transparent; text-transform: uppercase; }
+  nav button:hover { color: #f3dc95; filter: none; }
+  nav button.on { color: #fff0c4; border-bottom-color: var(--brass); background: radial-gradient(ellipse at 50% 120%, rgba(232,197,109,.28), transparent 70%); }
+  nav .ic svg { width: 21px; height: 21px; vertical-align: -4px; margin-right: 6px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .badge { background: var(--oxblood); color: #f6e3b4; border-radius: 999px; font: 700 12px var(--serif); padding: 1px 7px; margin-left: 6px; letter-spacing: 0;
+    box-shadow: 0 0 0 2px rgba(0,0,0,.35); }
+
+  main { max-width: 1320px; margin: 0 auto; padding: 26px 26px 70px; }
+
+  /* ---------- kaartkatalogus-laaie (tellers) ---------- */
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 22px; }
+  .tile { position: relative; cursor: pointer; text-align: center; padding: 14px 12px 30px; border-radius: 3px;
+    background: linear-gradient(180deg, rgba(255,230,180,.08), transparent 40%),
+      repeating-linear-gradient(92deg, rgba(0,0,0,.06) 0 3px, transparent 3px 11px), linear-gradient(180deg, #7a5132, #573620);
+    border: 1px solid #1e1108; box-shadow: inset 0 1px 0 rgba(255,220,170,.2), inset 0 -4px 8px rgba(0,0,0,.35), 0 8px 16px rgba(0,0,0,.5); }
+  .tile:hover { filter: brightness(1.08); }
+  .tile .lbl { display: inline-block; min-width: 72%; padding: 6px 12px 5px; background: var(--paper), #f4e6c4; color: var(--ink);
+    border: 3px solid #c39a45; box-shadow: inset 0 0 0 1px #6b4a1c, 0 1px 3px rgba(0,0,0,.5); border-radius: 2px; }
+  .tile b { display: block; font: 700 28px/1.1 var(--caps); }
+  .tile span { font: 13.5px var(--type); color: var(--ink-2); }
+  .tile::after { content: ""; position: absolute; left: 50%; bottom: 9px; width: 50px; height: 12px; transform: translateX(-50%);
+    border: 3px solid #d4ae58; border-top: 0; border-radius: 0 0 26px 26px; box-shadow: 0 2px 2px rgba(0,0,0,.45); }
+
+  /* ---------- filterbalk ---------- */
+  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 20px; }
+  .chips { display: contents; }
+  .chip { background: rgba(20,12,6,.55); color: #e3cf9f; border: 1px solid #7d5f2c; border-radius: 999px; padding: 6px 15px; cursor: pointer;
+    font: 16px var(--serif); user-select: none; }
+  .chip:hover { border-color: var(--brass); color: #fff0c4; }
+  .chip.on { background: linear-gradient(#f0d88a, #c39a45); color: var(--ink); border-color: #f6e3a8; font-weight: 600; }
+  .markall { order: 10; background: rgba(20,12,6,.55); color: #e3cf9f; border-color: #7d5f2c; box-shadow: none; font-weight: 500; }
+  .toolbar .spacer { order: 9; }
   input[type=text], input[type=search], input[type=url], input[type=number], input[type=password], input[type=email], select, textarea {
-    font: inherit; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); }
-  input:focus, select:focus, textarea:focus, button:focus-visible { outline: 3px solid rgba(168,122,34,.35); outline-offset: 1px; }
-  textarea { width: 100%; min-height: 120px; font-size: 15px; line-height: 1.45; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
-  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column; }
-  .card.warm { border: 2px solid var(--red); }
-  .card.new { border-left: 5px solid var(--gold); }
-  .thumb { height: 170px; background: #efe6d3 center/cover no-repeat; display: flex; align-items: center; justify-content: center; font-size: 44px; color: #b9a67f; position: relative; }
-  .thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .score { position: absolute; top: 10px; left: 10px; background: rgba(42,36,24,.85); color: #fff; padding: 3px 10px; border-radius: 999px; font-size: 14px; font-weight: 600; }
-  .score.warm { background: var(--red); }
-  .body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
-  .title { font-weight: 600; font-size: 16.5px; line-height: 1.35; color: var(--ink); text-decoration: none; }
-  .title:hover { text-decoration: underline; }
-  .meta { color: var(--muted); font-size: 14px; }
-  .price { font-weight: 700; color: var(--green); }
-  .terms { display: flex; flex-wrap: wrap; gap: 5px; }
-  .term { background: var(--gold-soft); color: #6b4d12; font-size: 12.5px; padding: 2px 8px; border-radius: 6px; }
-  .term.neg { background: var(--red-soft); color: var(--red); }
-  .actions { display: flex; gap: 8px; margin-top: auto; padding-top: 8px; flex-wrap: wrap; }
+    font: 17px var(--serif); padding: 8px 12px; border: 1px solid #a88a58; border-radius: 3px; background: #fffaf0; color: var(--ink);
+    box-shadow: inset 0 1px 3px rgba(90,60,20,.18); }
+  input:focus, select:focus, textarea:focus, button:focus-visible { outline: 3px solid rgba(201,162,74,.55); outline-offset: 1px; }
+  textarea { width: 100%; min-height: 120px; font-size: 16px; line-height: 1.45; }
+  #topicFilter { max-width: 280px; }
+  #searchBox { min-width: 200px; flex: 1; max-width: 340px; }
+
+  /* ---------- uitstalkaste (vondste) ---------- */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 26px 22px; }
+  .card { position: relative; display: flex; flex-direction: column; color: var(--ink); background: var(--paper), var(--parch); border-radius: 2px;
+    box-shadow: 0 0 0 1px #6b4a24, 0 16px 30px rgba(0,0,0,.55), inset 0 0 40px rgba(140,100,40,.22); }
+  .card.warm { box-shadow: 0 0 0 1px #6b2418, 0 0 0 4px rgba(142,42,28,.35), 0 16px 34px rgba(0,0,0,.6), 0 0 30px rgba(220,90,40,.18), inset 0 0 40px rgba(140,100,40,.22); }
+  .frame { margin: 14px 14px 0; padding: 8px; position: relative;
+    background: linear-gradient(135deg, #f8e3a0 0%, #c69a3e 22%, #7d5617 48%, #e0bd66 70%, #8d6420 100%);
+    box-shadow: inset 0 0 0 1px rgba(60,35,5,.7), inset 0 0 0 4px rgba(255,235,170,.25), 0 4px 8px rgba(0,0,0,.35); }
+  .thumb { height: 200px; position: relative; overflow: hidden; background: #e8dab7; display: flex; align-items: center; justify-content: center;
+    color: #6b4a2a; box-shadow: inset 0 0 0 2px #3a2610; }
+  .thumb::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 28px rgba(40,22,5,.55); }
+  .thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: sepia(.12) saturate(.95) contrast(1.04); transition: transform .7s ease; }
+  .card:hover .thumb img { transform: scale(1.045); }
+  .grav { width: 78%; height: 86%; opacity: .92; }
+  .grav svg { width: 100%; height: 100%; }
+  .thumb.noimg { background: var(--paper), #efe1bf; }
+  .seal { position: absolute; right: 8px; bottom: -18px; z-index: 3; width: 54px; height: 54px; display: grid; place-items: center;
+    font: 700 19px var(--caps); color: #f6e3b4; text-shadow: 0 -1px 0 rgba(0,0,0,.45);
+    background: radial-gradient(circle at 35% 30%, #6f9467, #2f5a3c 58%, #1b3524);
+    border-radius: 49% 51% 46% 54% / 52% 47% 53% 48%;
+    box-shadow: 0 0 0 4px rgba(47,90,60,.55), 0 4px 7px rgba(0,0,0,.55), inset 0 -4px 6px rgba(0,0,0,.4), inset 0 3px 3px rgba(255,255,255,.22); }
+  .seal::before { content: ""; position: absolute; inset: 7px; border-radius: 50%; border: 1px dashed rgba(246,227,180,.45); }
+  .seal.warm { background: radial-gradient(circle at 35% 30%, #df6a4c, #9b2d1d 58%, #5e170e); box-shadow: 0 0 0 4px rgba(155,45,29,.55), 0 4px 7px rgba(0,0,0,.55), inset 0 -4px 6px rgba(0,0,0,.4), inset 0 3px 3px rgba(255,255,255,.22); }
+  .ribbon { position: absolute; top: 24px; left: -6px; z-index: 3; background: linear-gradient(#a8331f, #7d2215); color: #f9e7bd; font: 13px var(--type);
+    letter-spacing: 2px; padding: 5px 12px 4px 14px; box-shadow: 0 3px 6px rgba(0,0,0,.45); }
+  .ribbon::before { content: ""; position: absolute; left: 0; bottom: -6px; border-top: 6px solid #4a120b; border-left: 6px solid transparent; }
+  .stamp { position: absolute; top: 22px; right: 22px; z-index: 3; transform: rotate(9deg); border: 2px solid var(--oxblood); color: var(--oxblood);
+    font: 14px var(--type); letter-spacing: 2px; padding: 2px 9px; background: rgba(243,230,200,.82); border-radius: 3px; box-shadow: 0 0 0 1px rgba(243,230,200,.82); }
+  .plate { margin: 10px 14px 0; font: 12.5px var(--type); color: var(--ink-3); letter-spacing: 1px; }
+  .body { padding: 6px 16px 16px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
+  .title { font: 600 20.5px/1.28 var(--serif); color: var(--ink); text-decoration: none; }
+  .title:hover { text-decoration: underline; text-decoration-color: var(--brass); }
+  .price { font: 700 18px var(--caps); color: var(--leaf); letter-spacing: .5px; }
+  .meta { color: var(--ink-2); font: 14px/1.45 var(--type); }
+  .topics { color: var(--ink-2); font: italic 16px var(--serif); }
+  .terms { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px; }
+  .term { border: 1px solid #a27b45; color: #6b4a1c; font: 12.5px var(--type); padding: 1px 7px; border-radius: 2px; background: rgba(255,250,235,.4); }
+  .term.neg { border-color: var(--oxblood); color: var(--oxblood); }
+  .actions { display: flex; gap: 8px; margin-top: auto; padding-top: 12px; flex-wrap: wrap; border-top: 1px dashed #c3a774; }
   .actions > * { white-space: nowrap; }
-  .actions .btn, .actions button { padding: 7px 10px; font-size: 14.5px; }
-  .empty { text-align: center; padding: 60px 20px; color: var(--muted); background: var(--surface); border: 1px dashed var(--line); border-radius: 14px; }
-  .empty b { display: block; font-size: 20px; color: var(--ink); margin-bottom: 6px; }
-  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; box-shadow: var(--shadow); margin-bottom: 16px; }
-  .panel h2 { margin: 0 0 6px; font-size: 20px; }
-  .panel h3 { margin: 14px 0 6px; font-size: 16px; }
-  .hint { color: var(--muted); font-size: 15px; margin: 0 0 12px; }
+  .actions .btn, .actions button { padding: 7px 12px; font-size: 15px; }
+  .empty { text-align: center; padding: 50px 24px; color: var(--ink-2); background: var(--paper), var(--parch); border-radius: 2px; box-shadow: 0 16px 30px rgba(0,0,0,.5); }
+  .empty b { display: block; font: 700 24px var(--caps); color: var(--ink); margin: 10px 0 6px; letter-spacing: 1px; }
+  .empty svg { width: 110px; height: 110px; color: #8a6a3a; }
+
+  /* ---------- joernaalbladsye (panele) ---------- */
+  .panel { color: var(--ink); background: var(--paper), var(--parch); border-radius: 2px; padding: 22px 26px; margin-bottom: 22px;
+    box-shadow: 0 0 0 1px #6b4a24, 0 14px 28px rgba(0,0,0,.5), inset 0 0 50px rgba(140,100,40,.2); }
+  .panel h2 { margin: 0 0 10px; font: 700 21px/1.3 var(--caps); letter-spacing: 1.2px; color: #4a2c16; padding-bottom: 8px;
+    border-bottom: 3px double #c3a774; }
+  .panel h3 { margin: 16px 0 6px; font: 600 15.5px var(--caps); letter-spacing: .8px; color: #5a3a1e; }
+  .hint { color: var(--ink-2); font-size: 17px; margin: 0 0 12px; }
   .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
   .row > input[type=url], .row > input[type=text].grow { flex: 1; min-width: 240px; }
+  #newName { width: 220px; }
   .topic-head { display: flex; align-items: center; gap: 12px; cursor: pointer; }
-  .topic-head h2 { flex: 1; }
+  .topic-head h2 { flex: 1; border: 0; margin: 0; padding: 0; }
   .topic-body { display: none; margin-top: 12px; }
   .topic.open .topic-body { display: block; }
-  .cols { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 14px; }
+  .cols { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 16px; }
   .cols.even { grid-template-columns: 1fr 1fr 1fr; }
-  #topicFilter { max-width: 260px; }
-  #searchBox { min-width: 200px; flex: 1; max-width: 320px; }
   td.nowrap { white-space: nowrap; }
-  @media (max-width: 900px) { .cols, .cols.even { grid-template-columns: 1fr; } }
-  nav .ic { font-size: inherit; }
-  .phone { display: grid; grid-template-columns: auto 1fr; gap: 22px; align-items: start; }
-  .qr { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 8px; line-height: 0; }
-  .qr svg { width: 220px; height: 220px; }
-  .pin { font-size: 30px; letter-spacing: 6px; font-weight: 700; color: var(--green); }
-  .linkbox { font-family: ui-monospace, Menlo, monospace; font-size: 13px; word-break: break-all; background: #f3ecdd; padding: 6px 10px; border-radius: 8px; }
-  .cmds { columns: 2; column-gap: 24px; font-size: 15px; padding-left: 18px; }
-  .cmds li { margin-bottom: 4px; break-inside: avoid; }
-  .onlymobile { display: none; }
-  .chips { display: contents; }
-  .toolbar .spacer { order: 9; }
-  .markall { order: 10; }
-  #newName { width: 220px; }
-  .share-ic { width: 17px; height: 20px; vertical-align: -3px; }
+  label.sw { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 17px; color: var(--ink-2); }
+  label.sw input { width: 21px; height: 21px; accent-color: var(--leaf); }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #d6bf8e; vertical-align: top; font-size: 16px; }
+  th { color: var(--ink-3); font: 600 13.5px var(--caps); letter-spacing: 1px; text-transform: uppercase; }
+  .light { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; vertical-align: middle; box-shadow: inset 0 -1px 2px rgba(0,0,0,.35); }
+  .ok { background: #3a8a55; } .bad { background: var(--oxblood); } .wait { background: #c2ad7e; } .warn { background: #d49a1a; }
+  .small { font-size: 15px; color: var(--ink-3); }
+  .note { background: var(--paper), #f6e7bd; border: 1px solid #c39a45; border-left: 5px solid var(--brass); padding: 12px 16px; font-size: 17px; color: #4a3414; border-radius: 2px;
+    box-shadow: 0 8px 18px rgba(0,0,0,.35); }
+  ol.steps li { margin-bottom: 10px; }
+  kbd { background: #e7d6ac; border: 1px solid #b89b62; border-radius: 3px; padding: 0 6px; font: 14.5px var(--type); color: var(--ink); }
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 20; max-width: 90vw; padding: 12px 22px; font: 17px var(--serif);
+    color: var(--ink); background: var(--paper), var(--parch); border: 2px solid var(--brass); border-radius: 3px; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
+  .toast.err { border-color: var(--oxblood); color: #6b1a10; }
+  .hidden { display: none !important; }
+  .log { font: 14px/1.5 var(--type); color: var(--ink-2); max-height: 240px; overflow: auto; }
+  .log div { padding: 4px 0; border-bottom: 1px dotted #c9ad78; }
+  .help h3 { margin-top: 20px; }
 
-  /* ---------- iPhone / klein skerms ---------- */
+  /* kanale (e-pos / push) */
+  .channels { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .channel { border: 1px solid #c3a774; border-radius: 3px; padding: 16px 18px; background: rgba(255,250,235,.45); }
+  .channel h3 { margin-top: 0; font-size: 17px; }
+  .channel .row + .row { margin-top: 8px; }
+  .field { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 200px; }
+  .field > span { font: 13.5px var(--type); color: var(--ink-3); }
+  .topicname { font: 20px var(--type); color: var(--ink); background: #fffaf0; border: 1px dashed #8a6a3a; padding: 6px 12px; border-radius: 3px; word-break: break-all; }
+  details.other { margin-top: 18px; border-top: 1px dashed #c3a774; padding-top: 12px; }
+  details.other summary { cursor: pointer; font: 600 15.5px var(--caps); color: #5a3a1e; letter-spacing: .8px; }
+  .phone { display: grid; grid-template-columns: auto 1fr; gap: 24px; align-items: start; }
+  .qr { background: #fff; border: 8px solid; border-image: linear-gradient(135deg, #f8e3a0, #b8862b, #7d5617, #e0bd66) 1; padding: 6px; line-height: 0; box-shadow: 0 4px 10px rgba(0,0,0,.3); }
+  .qr svg { width: 210px; height: 210px; }
+  .pin { font: 700 30px var(--caps); letter-spacing: 6px; color: var(--leaf); }
+  .linkbox { font: 14px var(--type); word-break: break-all; background: #ecdcb3; padding: 4px 10px; border-radius: 3px; }
+  .share-ic { width: 17px; height: 20px; vertical-align: -3px; }
+  .onlymobile { display: none; }
+  @media (max-width: 1000px) { .cols, .cols.even, .channels { grid-template-columns: 1fr; } }
+
+  /* ---------- iPhone ---------- */
   @media (max-width: 700px) {
-    body { font-size: 16px; -webkit-text-size-adjust: 100%; }
-    header { padding: calc(10px + env(safe-area-inset-top)) 14px 10px; gap: 8px 10px; }
-    header h1 { font-size: 20px; flex: 1; }
-    header h1 small { display: none; }
-    header .spacer { display: none; }
-    header button.primary { padding: 7px 12px; font-size: 15px; }
-    .pill { order: 3; width: 100%; font-size: 13.5px; padding: 4px 12px; min-width: 0; }
+    body { font-size: 17px; -webkit-text-size-adjust: 100%; background-attachment: scroll; }
+    .hall-top { padding: calc(10px + env(safe-area-inset-top)) 14px 10px; gap: 8px 10px; }
+    .emblem { width: 40px; height: 40px; }
+    .titles { flex: 1; min-width: 0; }
+    .titles h1 { font-size: 21px; letter-spacing: 2.5px; }
+    .motto { font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hall-top .spacer { display: none; }
+    .brass.big { padding: 9px 12px; font-size: 13.5px; letter-spacing: .5px; }
+    .plaque { order: 3; width: 100%; max-width: none; font-size: 12.5px; padding: 6px 12px; min-width: 0; }
     #statusText { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    .shelf { height: 40px; padding-top: 4px; border-bottom-width: 8px; }
+    .railing { height: 14px; }
     .hm { display: none; }
-    nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; padding: 0 4px env(safe-area-inset-bottom);
-          display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; border-top: 1px solid var(--line); border-bottom: 0;
-          background: rgba(255,253,248,.96); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 -2px 12px rgba(60,45,20,.08); }
-    nav button { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 8px 2px 6px; font-size: 11.5px;
-                 border-bottom: 0; border-top: 3px solid transparent; position: relative; }
-    nav button.on { border-top-color: var(--gold); font-weight: 600; }
-    nav .ic { font-size: 23px; line-height: 1.1; }
+    nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9; padding: 0 2px env(safe-area-inset-bottom);
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; border-top: 2px solid var(--brass); border-bottom: 0;
+      background: linear-gradient(180deg, #3a2414, #1c110a); box-shadow: 0 -6px 18px rgba(0,0,0,.55); }
+    nav button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0 6px; font-size: 10.5px; letter-spacing: .6px;
+      border-bottom: 0; border-top: 3px solid transparent; margin-top: -2px; position: relative; }
+    nav button.on { border-top-color: #f6df98; background: radial-gradient(ellipse at 50% 0, rgba(232,197,109,.3), transparent 75%); }
+    nav .ic svg { width: 25px; height: 25px; margin: 0; }
     nav .badge { position: absolute; top: 3px; left: 54%; font-size: 11px; padding: 0 6px; margin: 0; }
-    main { padding: 14px 12px calc(84px + env(safe-area-inset-bottom)); }
-    .tiles { grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
-    .tile { padding: 7px 4px; text-align: center; border-radius: 12px; }
-    .tile b { font-size: 21px; }
-    .tile span { font-size: 12.5px; white-space: nowrap; }
-    .toolbar { gap: 8px; margin-bottom: 12px; }
-    .chips { display: flex; gap: 7px; overflow-x: auto; flex-wrap: nowrap; width: calc(100% + 24px); margin: 0 -12px;
-             padding: 0 12px 2px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    main { padding: 14px 12px calc(90px + env(safe-area-inset-bottom)); }
+    .tiles { gap: 6px; margin-bottom: 14px; }
+    .tile { padding: 8px 4px 20px; }
+    .tile .lbl { min-width: 88%; padding: 4px 4px 3px; border-width: 2px; }
+    .tile b { font-size: 20px; }
+    .tile span { font-size: 11.5px; white-space: nowrap; }
+    .tile::after { width: 30px; height: 8px; bottom: 6px; border-width: 2px; }
+    .toolbar { gap: 8px; margin-bottom: 16px; }
+    .chips { display: flex; gap: 7px; overflow-x: auto; flex-wrap: nowrap; width: calc(100% + 24px); margin: 0 -12px; padding: 0 12px 2px;
+      scrollbar-width: none; -webkit-overflow-scrolling: touch; }
     .chips::-webkit-scrollbar { display: none; }
     .chips > * { flex: none; }
-    .toolbar .chip, .markall { padding: 6px 12px; font-size: 14px; border-radius: 999px; }
+    .chip, .markall { padding: 6px 13px; font-size: 15px; border-radius: 999px; }
     #topicFilter, #searchBox { max-width: none; min-width: 0; flex: 1 1 0; font-size: 16px; padding: 8px 10px; }
     .toolbar .spacer { display: none; }
-    #newUrl, #newName { flex: 1 1 100% !important; width: 100% !important; }
-    .grid { grid-template-columns: 1fr; gap: 12px; }
-    .thumb { height: 200px; }
-    .thumb.noimg { height: 74px; font-size: 30px; }
-    .actions .btn, .actions button { padding: 9px 12px; font-size: 15px; flex: 1; justify-content: center; }
-    .panel { padding: 14px; border-radius: 12px; }
+    .grid { grid-template-columns: 1fr; gap: 24px; }
+    .thumb { height: 220px; }
+    .thumb.noimg { height: 150px; }
+    .actions .btn, .actions button { padding: 9px 12px; font-size: 15.5px; flex: 1; justify-content: center; }
+    .panel { padding: 16px; }
     .panel h2 { font-size: 18px; }
     input[type=text], input[type=search], input[type=url], input[type=number], input[type=password], input[type=email], select, textarea { font-size: 16px; }
     .row > input[type=url], .row > input[type=text].grow { min-width: 0; width: 100%; }
-    .row input[type=email], .row input[type=password], #mailServer { width: 100% !important; }
+    #newUrl, #newName { flex: 1 1 100% !important; width: 100% !important; }
     #tab-bronne table, #tab-bronne tbody, #tab-bronne tr, #tab-bronne td { display: block; width: 100%; }
     #tab-bronne thead { display: none; }
-    #tab-bronne tr { border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; margin-bottom: 10px; background: #fff; }
+    #tab-bronne tr { border: 1px solid #c3a774; border-radius: 3px; padding: 8px 10px; margin-bottom: 10px; background: rgba(255,250,235,.5); }
     #tab-bronne td { border: 0; padding: 4px 0; }
-    #tab-bronne td:nth-child(4)::before { content: "Vondste: "; color: var(--muted); }
-    #tab-bronne td:nth-child(2) { color: var(--muted); font-size: 14px; }
+    #tab-bronne td:nth-child(4)::before { content: "Vondste: "; color: var(--ink-3); }
+    #tab-bronne td:nth-child(2) { color: var(--ink-3); font-size: 15px; }
+    .field { min-width: 0; }
+    .topicname { font-size: 16px; }
     .phone { grid-template-columns: 1fr; }
     .qr { justify-self: center; }
-    .cmds { columns: 1; }
-    .toast { bottom: calc(88px + env(safe-area-inset-bottom)); }
+    .toast { bottom: calc(92px + env(safe-area-inset-bottom)); }
     .onlymobile { display: block; }
     .onlydesktop { display: none; }
   }
-  label.sw { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 15px; color: var(--muted); }
-  label.sw input { width: 20px; height: 20px; accent-color: var(--green); }
-  table { width: 100%; border-collapse: collapse; }
-  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; font-size: 15px; }
-  th { color: var(--muted); font-weight: 600; }
-  .light { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
-  .ok { background: #3fa86b; } .bad { background: var(--red); } .wait { background: #c9b98f; } .warn { background: #e6a700; }
-  .small { font-size: 13.5px; color: var(--muted); }
-  .note { background: var(--gold-soft); border-radius: 10px; padding: 10px 14px; font-size: 15px; color: #5c4513; }
-  ol.steps li { margin-bottom: 10px; }
-  .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 12px 20px; border-radius: 12px; font-size: 16px; box-shadow: 0 6px 24px rgba(0,0,0,.25); z-index: 10; max-width: 90vw; }
-  .toast.err { background: var(--red); }
-  .hidden { display: none !important; }
-  .log { font-size: 13.5px; color: var(--muted); max-height: 220px; overflow: auto; }
-  .log div { padding: 3px 0; border-bottom: 1px dotted var(--line); }
-  .help h3 { margin-top: 20px; }
-  kbd { background: #eee6d6; border-radius: 4px; padding: 1px 6px; font-size: 14px; }
 </style>
 </head>
 <body>
-<header>
-  <h1>🪰 Erfenis-Radar <small>skaars erfenisstukke, onmiddellik</small></h1>
-  <div class="pill" id="statusPill"><span class="dot" id="statusDot"></span><span id="statusText">Laai…</span></div>
-  <div class="spacer"></div>
-  <button class="primary" id="scanBtn" onclick="scanNow()">🔄 Skandeer nou</button>
+<!-- Gedeelde gravure-patrone (arsering) vir die prente van vondste sonder foto -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <pattern id="ars" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#6b4a2a" stroke-width="1"/></pattern>
+  <pattern id="ars2" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><line x1="0" y1="0" x2="0" y2="4" stroke="#6b4a2a" stroke-width=".8"/></pattern>
+</defs></svg>
+
+<header class="hall">
+  <div class="hall-top">
+    <svg class="emblem" id="emblem" viewBox="0 0 100 100" aria-hidden="true">
+      <defs><radialGradient id="koper" cx="40%" cy="35%"><stop offset="0" stop-color="#fbe6a6"/><stop offset=".55" stop-color="#c9a24a"/><stop offset="1" stop-color="#7a5418"/></radialGradient></defs>
+      <circle cx="50" cy="50" r="47" fill="url(#koper)" stroke="#4a3210" stroke-width="2"/>
+      <circle cx="50" cy="50" r="38" fill="#2a190d" stroke="#e8c56d" stroke-width="1.5"/>
+      <g stroke="#c9a24a" stroke-width="1" opacity=".8"><line x1="50" y1="14" x2="50" y2="86"/><line x1="14" y1="50" x2="86" y2="50"/></g>
+      <circle cx="50" cy="50" r="26" fill="none" stroke="#c9a24a" stroke-width=".8" opacity=".6"/>
+      <circle cx="50" cy="50" r="14" fill="none" stroke="#c9a24a" stroke-width=".8" opacity=".6"/>
+      <g class="needle"><path d="M50 50 L50 15 A35 35 0 0 1 80 32 Z" fill="#e8c56d" opacity=".28"/><line x1="50" y1="50" x2="74" y2="24" stroke="#f6df98" stroke-width="2.5" stroke-linecap="round"/></g>
+      <circle cx="68" cy="31" r="3.5" fill="#ff9a6a"/><circle cx="50" cy="50" r="4" fill="#f6df98"/>
+      <text x="50" y="11" text-anchor="middle" font-family="Cinzel,serif" font-size="8" font-weight="700" fill="#2a190d">N</text>
+    </svg>
+    <div class="titles"><h1>Erfenis-Radar</h1><p class="motto">Ekspedisie-argief van skaars Suid-Afrikaanse erfenisstukke</p></div>
+    <div class="spacer"></div>
+    <div class="plaque" id="statusPill"><span class="dot" id="statusDot"></span><span id="statusText">Laai…</span></div>
+    <button class="brass big" id="scanBtn" onclick="scanNow()">🧭 Begin soektog</button>
+  </div>
+  <div class="railing" aria-hidden="true"></div>
+  <div class="shelf" id="shelf" aria-hidden="true"></div>
 </header>
 <nav id="tabs">
-  <button data-tab="vondste" class="on"><span class="ic">🏺</span> Vondste <span class="badge hidden" id="newBadge"></span></button>
-  <button data-tab="soeklys"><span class="ic">📜</span> Soeklys</button>
-  <button data-tab="bronne"><span class="ic">🏛</span> Bronne <span class="badge hidden" id="srcBadge"></span></button>
-  <button data-tab="instellings"><span class="ic">⚙️</span> Instellings</button>
-  <button data-tab="hulp"><span class="ic">❓</span> Hulp</button>
+  <button data-tab="vondste" class="on"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 2.5h6M10 2.5v3.2C7 7 5.5 9.6 5.5 12.6c0 4 2.8 7.2 6.5 8.4 3.7-1.2 6.5-4.4 6.5-8.4 0-3-1.5-5.6-4.5-6.9V2.5"/><path d="M5.6 10c-2.4.2-2.4 4 .3 4M18.4 10c2.4.2 2.4 4-.3 4M7.5 12.5h9"/></svg></span>Vondste<span class="badge hidden" id="newBadge"></span></button>
+  <button data-tab="soeklys"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20M11 10.5l2 2m0-2l-2 2"/></svg></span>Skatkaart</button>
+  <button data-tab="bronne"><span class="ic"><svg viewBox="0 0 24 24"><path d="M2.5 9.5L12 4l9.5 5.5M4 9.5h16M5.5 10v8M9.5 10v8M14.5 10v8M18.5 10v8M3 18.5h18M2 21h20"/></svg></span>Bronne<span class="badge hidden" id="srcBadge"></span></button>
+  <button data-tab="instellings"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></span>Instellings</button>
+  <button data-tab="hulp"><span class="ic"><svg viewBox="0 0 24 24"><path d="M2.5 5.5c3.3-1.3 6.5-1 9.5 1 3-2 6.2-2.3 9.5-1v13.5c-3.3-1.3-6.5-1-9.5 1-3-2-6.2-2.3-9.5-1z"/><path d="M12 6.5v13.5"/></svg></span>Hulp</button>
 </nav>
 
 <main>
   <!-- ================= VONDSTE ================= -->
   <section id="tab-vondste">
-    <div class="note hidden" id="setupNote" style="margin-bottom:16px">
-      📱 <b>Kry vondste direk op jou foon:</b> gaan na <a href="#" onclick="showTab('instellings');return false">Instellings</a> en koppel Telegram (5 minute, gratis).
+    <div class="note hidden" id="setupNote" style="margin-bottom:20px">
+      📲 <b>Kry elke vonds op jou iPhone</b> — per e-pos of as 'n kennisgewing met foto. Gaan na
+      <a href="#" onclick="showTab('instellings');return false">Instellings</a> (5 minute).
     </div>
     <div class="tiles">
-      <div class="tile" onclick="setFilter('nuut')"><b id="tNew">–</b><span>Nuut<span class="hm"> (nog nie gesien nie)</span></span></div>
-      <div class="tile" onclick="setFilter('warm')"><b id="tWarm">–</b><span>🔥 Warm<span class="hm"> vondste</span></span></div>
-      <div class="tile" onclick="setFilter('gemerk')"><b id="tStar">–</b><span>⭐ Gemerk</span></div>
-      <div class="tile" onclick="setFilter('alles')"><b id="tAll">–</b><span>Alles<span class="hm"> · <span id="tToday">–</span> in 24 uur</span></span></div>
+      <div class="tile" onclick="setFilter('nuut')"><div class="lbl"><b id="tNew">–</b><span>Nuut<span class="hm"> · ongesien</span></span></div></div>
+      <div class="tile" onclick="setFilter('warm')"><div class="lbl"><b id="tWarm">–</b><span>Warm<span class="hm"> spore</span></span></div></div>
+      <div class="tile" onclick="setFilter('gemerk')"><div class="lbl"><b id="tStar">–</b><span>Gemerk</span></div></div>
+      <div class="tile" onclick="setFilter('alles')"><div class="lbl"><b id="tAll">–</b><span>Argief<span class="hm"> · <span id="tToday">–</span> vandag</span></span></div></div>
     </div>
     <div class="toolbar">
       <div class="chips">
@@ -216,21 +349,25 @@
         <button class="markall" onclick="markAllRead()">✓ <span class="hm">Merk </span>alles<span class="hm"> as</span> gesien</button>
       </div>
       <select id="topicFilter"><option value="">Alle onderwerpe</option></select>
-      <input type="search" id="searchBox" placeholder="Soek in vondste…">
+      <input type="search" id="searchBox" placeholder="Soek in die argief…">
       <div class="spacer"></div>
     </div>
     <div class="grid" id="finds"></div>
-    <div class="empty hidden" id="findsEmpty"><b>Nog niks hier nie</b>Die radar soek. Nuwe vondste verskyn outomaties hier.</div>
+    <div class="empty hidden" id="findsEmpty">
+      <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2"><circle cx="50" cy="50" r="44"/><circle cx="50" cy="50" r="36" stroke-dasharray="2 4"/>
+        <path d="M50 14v8M50 78v8M14 50h8M78 50h8"/><path d="M50 26 L58 50 L50 74 L42 50 Z" fill="url(#ars)"/><circle cx="50" cy="50" r="3" fill="currentColor"/></svg>
+      <b>Die ekspedisie soek nog</b>Die radar kam die veilings en winkels deur. Nuwe vondste verskyn outomaties hier.
+    </div>
   </section>
 
-  <!-- ================= SOEKLYS ================= -->
+  <!-- ================= SKATKAART (SOEKLYS) ================= -->
   <section id="tab-soeklys" class="hidden">
     <div class="panel">
-      <h2>📜 Waarna soek die radar?</h2>
+      <h2>🗺 Die skatkaart — waarna soek die radar?</h2>
       <p class="hint">Elke onderwerp het sleutelwoorde (een per reël). Skryf <kbd>woord = 8</kbd> om 'n woord meer punte te gee.
         'n Sterretjie is 'n wildkaart (<kbd>zar shilling*</kbd>). Woorde onder "Ignoreer as" laat die onderwerp oorslaan (bv. <kbd>kruger park</kbd>).
         "Soekterme" is wat die radar op webwerwe se soekblokkie intik. Druk <b>Stoor</b> en die radar herbereken alle vondste.</p>
-      <div class="row"><button class="green" onclick="saveWatchlist()">💾 Stoor soeklys</button><button onclick="addTopic()">➕ Nuwe onderwerp</button></div>
+      <div class="row"><button class="green" onclick="saveWatchlist()">💾 Stoor skatkaart</button><button onclick="addTopic()">➕ Nuwe onderwerp</button></div>
     </div>
     <div id="topics"></div>
     <div class="panel">
@@ -272,12 +409,73 @@
 
   <!-- ================= INSTELLINGS ================= -->
   <section id="tab-instellings" class="hidden">
+    <div class="panel">
+      <h2>🔔 Hoe moet ek jou laat weet?</h2>
+      <p class="hint">Kies een of albei. Elke nuwe vonds kom dan dadelik op jou iPhone, <b>met 'n foto</b> en 'n knoppie om die stuk oop te maak.</p>
+      <div class="channels">
+        <div class="channel">
+          <h3>✉️ Per e-pos</h3>
+          <p class="small" style="margin-top:0">Werk met die Mail-app op jou iPhone. Die e-pos lyk soos 'n museumverslag met foto's.</p>
+          <div class="row">
+            <label class="field"><span>Jou e-posdiens</span>
+              <select id="mailProvider" onchange="providerChanged()">
+                <option value="yahoo">Yahoo Mail</option><option value="gmail">Gmail</option><option value="icloud">iCloud (Apple)</option><option value="ander">Ander…</option>
+              </select></label>
+          </div>
+          <div class="row">
+            <label class="field"><span>Jou e-posadres</span><input type="email" id="mailUser" placeholder="jy@voorbeeld.com" autocomplete="email"></label>
+          </div>
+          <div class="row">
+            <label class="field"><span>App-wagwoord (nie jou gewone wagwoord nie)</span><input type="password" id="mailPass" placeholder="xxxx xxxx xxxx xxxx" autocomplete="off"></label>
+          </div>
+          <p class="small" id="providerHelp"></p>
+          <details class="other" id="mailAdvanced"><summary>Gevorderd</summary>
+            <div class="row" style="margin-top:8px">
+              <label class="field"><span>Bediener</span><input type="text" id="mailServer" placeholder="smtp.voorbeeld.com"></label>
+              <label class="field" style="flex:0 0 100px;min-width:100px"><span>Poort</span><input type="number" id="mailPort" placeholder="465"></label>
+            </div>
+            <div class="row"><label class="field"><span>Stuur na (leeg = na jouself)</span><input type="email" id="mailTo" placeholder="na jouself"></label></div>
+          </details>
+          <div class="row" style="margin-top:12px">
+            <label class="sw"><input type="checkbox" id="mailOn"> <b>E-pos aan</b></label>
+            <button onclick="testEmail()">📨 Stuur toets-e-pos</button>
+          </div>
+        </div>
+        <div class="channel">
+          <h3>📲 As kennisgewing op jou iPhone</h3>
+          <p class="small" style="margin-top:0">Die vinnigste: 'n kennisgewing met foto op jou sluitskerm, sekondes nadat 'n stuk verskyn.
+            Gebruik die gratis <b>ntfy</b>-app (geen rekening of telefoonnommer nodig nie).</p>
+          <ol class="steps">
+            <li>Laai die gratis app <a href="https://apps.apple.com/app/id1625396347" target="_blank" rel="noopener noreferrer"><b>ntfy</b></a> uit die App Store.</li>
+            <li>Maak dit oop, tik <b>+</b> en tik hierdie naam presies so in:
+              <div class="row" style="margin-top:6px"><span class="topicname" id="pushTopic">…</span><button onclick="copyTopic()">📋 Kopieer</button></div></li>
+            <li>Tik <b>Subscribe</b>, en laat kennisgewings toe as die iPhone vra.</li>
+          </ol>
+          <div class="row">
+            <label class="sw"><input type="checkbox" id="pushOn" onchange="togglePush(this.checked)"> <b>Kennisgewings aan</b></label>
+            <button onclick="testPush()">🔔 Stuur toets</button>
+          </div>
+          <p class="small">Die naam is jou geheime sleutel: wie dit ken, kan jou vondste sien. Deel dit met niemand nie.</p>
+        </div>
+      </div>
+      <details class="other"><summary>Ander: Telegram (as jy dit gebruik)</summary>
+        <ol class="steps" style="margin-top:10px">
+          <li>Maak Telegram oop, soek na <b>@BotFather</b> en stuur <kbd>/newbot</kbd>.</li>
+          <li>Plak die <b>token</b> wat BotFather gee: <div class="row" style="margin-top:6px"><input type="password" id="tgToken" class="grow" style="flex:1;min-width:240px" placeholder="Bot-token"></div></li>
+          <li>Stuur vir jou nuwe bot <kbd>hallo</kbd>.</li>
+          <li><button class="green" onclick="findChatId()">🔗 Koppel my foon</button> <span id="tgStatus" class="small"></span></li>
+          <li><button onclick="testTelegram()">📨 Stuur toetsboodskap</button></li>
+        </ol>
+        <p class="small">Telegram-opdragte: <kbd>/warm</kbd> <kbd>/nuut</kbd> <kbd>/soek woord</kbd> <kbd>/status</kbd> <kbd>/skandeer</kbd> <kbd>/voeg webadres</kbd> <kbd>/woord sleutelwoord</kbd> <kbd>/stil</kbd>.</p>
+      </details>
+    </div>
+
     <div class="panel" id="phonePanel">
-      <h2>📲 Gebruik op jou iPhone</h2>
+      <h2>📲 Die Argief as app op jou iPhone</h2>
       <p class="hint">Sit Erfenis-Radar as 'n app op jou iPhone se tuisskerm. Die rekenaar moet aan wees met die radar oop, en die foon
         moet op <b>dieselfde Wi-Fi</b> wees.</p>
-      <label class="sw" style="font-size:17px;color:var(--ink)"><input type="checkbox" id="phoneOn" onchange="togglePhone(this.checked)"> <b>Foon-toegang aan</b></label>
-      <div id="phoneOff" class="small" style="margin-top:8px">Af: net hierdie rekenaar kan die paneel oopmaak.</div>
+      <label class="sw" style="color:var(--ink)"><input type="checkbox" id="phoneOn" onchange="togglePhone(this.checked)"> <b>Foon-toegang aan</b></label>
+      <div id="phoneOff" class="small" style="margin-top:8px">Af: net hierdie rekenaar kan die Argief oopmaak.</div>
       <div id="phoneBox" class="hidden" style="margin-top:14px">
         <p class="note hidden" id="phoneHere">✓ Hierdie foon is gekoppel. Nog nie op jou tuisskerm nie? Volg stap 1 hieronder.</p>
         <div class="phone">
@@ -292,7 +490,7 @@
             </ol>
             <p class="small">Of tik hierdie adres self in Safari: <span class="linkbox" id="phoneAddr"></span></p>
             <p class="small">🔥 <b>Windows:</b> vra die rekenaar of Python op die netwerk mag kommunikeer? Kies <b>Allow / Toelaat</b> (privaat netwerk).</p>
-            <p class="small">🌍 <b>Weg van die huis?</b> Telegram-opdragte werk oral (sien onder). Vir die volle paneel oral: installeer die gratis
+            <p class="small">🌍 <b>Weg van die huis?</b> Die kennisgewings en e-posse werk oral. Vir die volle Argief oral: installeer die gratis
               <b>Tailscale</b>-app op die rekenaar én iPhone, en gebruik die rekenaar se Tailscale-adres met poort <span id="phonePort">8765</span>.</p>
             <div class="row"><button onclick="newPhoneKey()">🔑 Nuwe PIN &amp; sleutel</button>
               <span class="small">(as jou foon verlore is — alle fone moet dan weer koppel)</span></div>
@@ -300,35 +498,9 @@
         </div>
       </div>
     </div>
+
     <div class="panel">
-      <h2>📱 Telegram — kry vondste onmiddellik op jou foon</h2>
-      <p class="hint">Gratis en die vinnigste. Doen dit een keer:</p>
-      <ol class="steps">
-        <li>Maak Telegram op jou foon oop, soek na <b>@BotFather</b> en stuur <kbd>/newbot</kbd>. Gee dit 'n naam, bv. <i>My Erfenis Radar</i>.</li>
-        <li>BotFather gee jou 'n lang <b>token</b> (lyk soos <kbd>123456:ABC-def…</kbd>). Plak dit hier:
-          <div class="row" style="margin-top:6px"><input type="password" id="tgToken" class="grow" style="flex:1;min-width:260px" placeholder="Bot-token"></div></li>
-        <li>Soek jou nuwe bot in Telegram en stuur vir hom <kbd>hallo</kbd>.</li>
-        <li><button class="green" onclick="findChatId()">🔗 Koppel my foon</button> <span id="tgStatus" class="small"></span></li>
-        <li><button onclick="testTelegram()">📨 Stuur toetsboodskap</button></li>
-      </ol>
-      <h3>💬 Beheer die radar van oral af — tik in jou bot se Telegram-gesprek:</h3>
-      <ul class="cmds">
-        <li><kbd>/warm</kbd> — net die warm vondste 🔥</li>
-        <li><kbd>/nuut</kbd> — nuutste vondste</li>
-        <li><kbd>/gemerk</kbd> — jou ⭐ gemerkte stukke</li>
-        <li><kbd>/soek kruger brief</kbd> — soek in vondste</li>
-        <li><kbd>/status</kbd> — hoe gaan dit met die radar</li>
-        <li><kbd>/skandeer</kbd> — skandeer nou</li>
-        <li><kbd>/voeg https://…</kbd> — hou 'n nuwe werf dop</li>
-        <li><kbd>/woord voortrekker kis</kbd> — nuwe sleutelwoord</li>
-        <li><kbd>/stil</kbd> — stil ure aan/af</li>
-        <li><kbd>/app</kbd> — skakel vir die iPhone-app</li>
-      </ul>
-      <p class="small">💡 Sien jy 'n werf in Safari wat die radar moet dophou? Tik <b>Deel → Telegram →</b> jou bot. Onder elke vonds is
-        <b>⭐ Merk</b> en <b>✕ Verberg</b> knoppies.</p>
-    </div>
-    <div class="panel">
-      <h2>🔔 Wanneer moet ek jou laat weet?</h2>
+      <h2>⏳ Wanneer moet ek jou laat weet?</h2>
       <div class="cols even">
         <div>
           <h3>Stuur kennisgewing vanaf telling</h3>
@@ -339,7 +511,7 @@
           <p class="small">Warm vondste kom altyd deur, ook in stil ure.</p>
         </div>
         <div>
-          <h3>Skandeer elke … minute</h3>
+          <h3>Soek elke … minute</h3>
           <input type="number" id="interval" min="5" max="1440" style="width:100px">
           <p class="small">Elke bron kan sy eie tyd hê (sien Bronne).</p>
           <h3>Wag tussen besoeke aan dieselfde werf</h3>
@@ -353,22 +525,9 @@
         </div>
       </div>
     </div>
-    <div class="panel">
-      <h2>✉️ E-pos (opsioneel)</h2>
-      <p class="hint">Vir Gmail: bediener <kbd>smtp.gmail.com</kbd>, poort <kbd>587</kbd>, en 'n <b>App-wagwoord</b> (Google-rekening → Sekuriteit → App-wagwoorde).</p>
-      <div class="row">
-        <label class="sw"><input type="checkbox" id="mailOn"> Aan</label>
-        <input type="text" id="mailServer" placeholder="smtp.gmail.com" style="width:200px">
-        <input type="number" id="mailPort" placeholder="587" style="width:90px">
-        <input type="email" id="mailUser" placeholder="jou@gmail.com" style="width:220px">
-        <input type="password" id="mailPass" placeholder="App-wagwoord" style="width:180px">
-        <input type="email" id="mailTo" placeholder="Stuur na…" style="width:220px">
-      </div>
-      <div class="row" style="margin-top:10px"><button onclick="testEmail()">📨 Toets e-pos</button></div>
-    </div>
-    <div class="row"><button class="green" onclick="saveSettings()">💾 Stoor instellings</button></div>
-    <div class="panel" style="margin-top:16px">
-      <h2>📒 Wat die radar onlangs gedoen het</h2>
+    <div class="row"><button class="primary" onclick="saveSettings()">💾 Stoor instellings</button></div>
+    <div class="panel" style="margin-top:22px">
+      <h2>📒 Die ekspedisie-logboek</h2>
       <div class="log" id="log"></div>
     </div>
   </section>
@@ -376,14 +535,18 @@
   <!-- ================= HULP ================= -->
   <section id="tab-hulp" class="hidden help">
     <div class="panel">
-      <h2>❓ Hoe werk Erfenis-Radar?</h2>
+      <h2>📖 Hoe werk Erfenis-Radar?</h2>
       <p>Die radar besoek elke paar minute al jou <b>bronne</b> (veilinghuise, antiekwinkels, bobshop, eBay, Google Nuus …). Elke item wat dit sien,
-        kry 'n <b>telling</b> volgens jou <b>soeklys</b>. Hoe hoër die telling, hoe meer belowend. Nuwe items bo jou kennisgewing-telling kom dadelik as
-        Telegram-boodskap op jou foon.</p>
-      <h3>Wat beteken die telling?</h3>
+        kry 'n <b>telling</b> volgens jou <b>skatkaart</b>. Hoe hoër die telling, hoe meer belowend. Nuwe items bo jou kennisgewing-telling kom dadelik
+        op jou iPhone — per e-pos of as kennisgewing, met 'n foto.</p>
+      <h3>Die foto's</h3>
+      <p>Gee 'n bron self nie 'n foto nie, besoek die radar die stuk se eie bladsy en neem die hooffoto (dieselfde een wat jy sien as jy die skakel op
+        WhatsApp deel). Kry dit niks nie, wys die Argief 'n gravure wat by die onderwerp pas.</p>
+      <h3>Wat beteken die seël (telling)?</h3>
       <p>Die beste sleutelwoord se punte (bv. <i>Veldpond</i> = 9) + bonusse vir ekstra treffers, versterkers (<i>handtekening</i>, <i>brief</i>, <i>NGC</i>)
-        en 'n ou jaartal (1600–1910) − strafpunte (<i>replika</i>, <i>restrike</i>, <i>paperback</i>). Die geel etikette op elke kaartjie wys presies hoekom.</p>
-      <h3>Die eerste skandering</h3>
+        en 'n ou jaartal (1600–1910) − strafpunte (<i>replika</i>, <i>restrike</i>, <i>paperback</i>). Die etikette op elke kaartjie wys presies hoekom.
+        'n <b>Rooi seël</b> is 'n warm spoor.</p>
+      <h3>Die eerste soektog</h3>
       <p>Die eerste keer wat die radar 'n bron sien, is alles "bestaande voorraad": jy kry een opsomming in plaas van honderde boodskappe.
         Daarna kry jy net <b>nuwe</b> items.</p>
       <h3>Wenke om voor te bly</h3>
@@ -432,6 +595,20 @@ const safeId = (s) => String(s ?? '').replace(/[^a-z0-9._-]/gi, '');
 const lines = (arr) => (arr || []).join('\n');
 const unlines = (txt) => txt.split('\n').map(s => s.trim()).filter(Boolean);
 
+/* ---------- die boekrak in die saal ---------- */
+(function buildShelf() {
+  const colours = ['#5b1f16', '#7a2a1c', '#2f4a35', '#1f3a4a', '#6b4a2a', '#8a5a2b', '#3b2a4a', '#4a3020', '#94662f', '#26382a', '#5a3a1a', '#6e1f22', '#2c3f5c'];
+  let seed = 11; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  let html = '';
+  for (let i = 0; i < 190; i++) {
+    const w = 7 + Math.floor(rnd() * 13), h = 58 + Math.floor(rnd() * 42), c = colours[Math.floor(rnd() * colours.length)];
+    const cls = (rnd() > .35 ? 'b' : '') + (rnd() > .975 ? ' t' : '');
+    html += `<i class="${cls}" style="width:${w}px;height:${h}%;--c:${c}"></i>`;
+    if (rnd() > .93) html += `<i style="width:${8 + Math.floor(rnd() * 20)}px;height:0"></i>`;
+  }
+  $('shelf').innerHTML = html;
+})();
+
 /* ---------- oortjies ---------- */
 function showTab(name) {
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
@@ -440,6 +617,7 @@ function showTab(name) {
   if (name === 'bronne') loadSources();
   if (name === 'instellings') loadSettings();
   if (name === 'vondste') loadFinds();
+  window.scrollTo({ top: 0 });
 }
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
 
@@ -449,9 +627,10 @@ async function refreshStatus() {
     const s = await api('/api/status');
     state.warm = s.drempels.warm;
     $('statusDot').className = 'dot' + (s.besig ? ' busy' : '');
+    $('emblem').classList.toggle('spin', !!s.besig);
     const next = s.volgende_oor_min;
-    $('statusText').textContent = s.besig ? (s.vordering || 'Besig om te skandeer…')
-      : `Radar aktief · laaste skandering ${ago(s.laaste_skandering)}` + (next !== null ? ` · volgende oor ${next} min` : '');
+    $('statusText').textContent = s.besig ? (s.vordering || 'Die ekspedisie is op pad…')
+      : `Laaste soektog ${ago(s.laaste_skandering)}` + (next !== null ? ` · volgende oor ${next} min` : '');
     $('scanBtn').disabled = s.besig;
     const t = s.tellings;
     $('tNew').textContent = t.nuut; $('tWarm').textContent = t.warm; $('tStar').textContent = t.gemerk;
@@ -459,7 +638,7 @@ async function refreshStatus() {
     $('newBadge').textContent = t.nuut; $('newBadge').classList.toggle('hidden', !t.nuut);
     const p = s.bronne_met_probleme.length;
     $('srcBadge').textContent = p; $('srcBadge').classList.toggle('hidden', !p);
-    $('setupNote').classList.toggle('hidden', s.telegram_gereed || s.epos_gereed);
+    $('setupNote').classList.toggle('hidden', s.telegram_gereed || s.epos_gereed || s.push_gereed);
     $('log').innerHTML = s.log.map(l => `<div>${esc(new Date(l.tyd).toLocaleString('af-ZA'))} — ${esc(l.boodskap)}</div>`).join('');
     if (state.lastScan && s.laaste_skandering !== state.lastScan && !document.querySelector('#tab-vondste').classList.contains('hidden')) loadFinds();
     state.lastScan = s.laaste_skandering;
@@ -467,7 +646,7 @@ async function refreshStatus() {
 }
 async function scanNow() {
   await api('/api/skandeer', {});
-  toast('Skandering het begin — vondste verskyn sodra dit klaar is.');
+  toast('Die ekspedisie is op pad — vondste verskyn sodra dit terug is.');
   setTimeout(refreshStatus, 800);
 }
 
@@ -481,48 +660,96 @@ document.querySelectorAll('.chip').forEach(c => c.onclick = () => setFilter(c.da
 let searchTimer; $('searchBox').oninput = () => { clearTimeout(searchTimer); searchTimer = setTimeout(loadFinds, 300); };
 $('topicFilter').onchange = loadFinds;
 
-const TOPIC_ICON = [['Kruger','👴'],['ZAR','🪙'],['munt','🪙'],['Retief','🐂'],['Voortrekker','🐂'],['Boereoorlog','🎖'],['Churchill','🎩'],
-  ['Britse','⚔️'],['Bybel','📖'],['Dokument','✉️'],['kuns','🖼'],['Kaapse','🪑']];
-function iconFor(topics) { const t = (topics || []).join(' '); for (const [k, i] of TOPIC_ICON) if (t.includes(k)) return i; return '🏺'; }
+/* Gravures (in die styl van ou katalogus-illustrasies) vir vondste sonder foto. */
+const G = 'fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"';
+const T = (x, y, size, txt, extra = '') => `<text x="${x}" y="${y}" text-anchor="middle" font-family="Cinzel,serif" font-size="${size}" fill="currentColor" stroke="none" ${extra}>${txt}</text>`;
+const PORTRAIT = (extra) => `<svg viewBox="0 0 200 150" ${G}>
+  <ellipse cx="100" cy="75" rx="47" ry="62" stroke-width="5" stroke="#a0773a"/><ellipse cx="100" cy="75" rx="52" ry="67"/><ellipse cx="100" cy="75" rx="41" ry="56"/>
+  <path d="M100 30c-14 0-22 11-22 25 0 10 5 18 11 22-15 4-29 14-33 33 12 10 28 15 44 15s32-5 44-15c-4-19-18-29-33-33 6-4 11-12 11-22 0-14-8-25-22-25z" fill="url(#ars)"/>
+  ${extra}<path d="M48 18l6 6m98-6l-6 6M48 132l6-6m98 6l-6-6" stroke-width="2.4"/></svg>`;
+const GRAVURE = {
+  munt: `<svg viewBox="0 0 200 150" ${G}><circle cx="128" cy="86" r="44" fill="#efe1bf"/><circle cx="128" cy="86" r="44" fill="url(#ars2)" opacity=".5"/>
+    <circle cx="86" cy="70" r="52" fill="#efe1bf"/><circle cx="86" cy="70" r="52"/><circle cx="86" cy="70" r="46" stroke-dasharray="1.2 3.4" stroke-width="2.4"/>
+    <circle cx="86" cy="70" r="39"/>${T(86, 66, 17, 'Z.A.R.')}${T(86, 88, 14, '1898')}${T(86, 46, 7.5, 'EEN POND', 'letter-spacing="2"')}
+    <path d="M58 96c8 9 48 9 56 0M62 92l-3 6m8-3l-2 6m49-9l3 6m-8-3l2 6"/></svg>`,
+  kruger: PORTRAIT(`<path d="M80 92l40 28M84 64c4 10 28 10 32 0" stroke-width="2"/><path d="M86 68c2 12 26 12 28 0" fill="url(#ars2)"/>`),
+  churchill: PORTRAIT(`<path d="M92 99l8 5 8-5-8-4z" fill="currentColor"/>`),
+  wiel: `<svg viewBox="0 0 200 150" ${G}><circle cx="100" cy="75" r="60"/><circle cx="100" cy="75" r="53"/><circle cx="100" cy="75" r="60" stroke-width="5" opacity=".25"/>
+    <circle cx="100" cy="75" r="13" fill="url(#ars)"/><circle cx="100" cy="75" r="5"/>
+    ${Array.from({length: 12}, (_, i) => { const a = i * Math.PI / 6, c = Math.cos(a), s = Math.sin(a); return `<line x1="${(100 + 13 * c).toFixed(1)}" y1="${(75 + 13 * s).toFixed(1)}" x2="${(100 + 53 * c).toFixed(1)}" y2="${(75 + 53 * s).toFixed(1)}" stroke-width="3"/>`; }).join('')}
+    ${T(100, 146, 10, '· 1838 ·', 'letter-spacing="2"')}</svg>`,
+  medalje: `<svg viewBox="0 0 200 150" ${G}><rect x="60" y="8" width="34" height="46"/><path d="M66 8v46M72 8v46M82 8v46M88 8v46" stroke-width="3"/>
+    <rect x="108" y="20" width="34" height="40" fill="#efe1bf"/><path d="M116 20v40M134 20v40" stroke-width="4"/>
+    <path d="M77 54v8M125 60v8"/><circle cx="77" cy="66" r="4"/><circle cx="125" cy="72" r="4"/>
+    <circle cx="77" cy="100" r="30" fill="#efe1bf"/><circle cx="77" cy="100" r="30"/><circle cx="77" cy="100" r="24" fill="url(#ars2)" opacity=".55"/>
+    <path d="M77 82l5 12h12l-10 7 4 12-11-7-11 7 4-12-10-7h12z" fill="#efe1bf"/>
+    <path d="M125 80l16 16-16 16-16-16z" fill="#efe1bf"/><path d="M125 86l10 10-10 10-10-10z" fill="url(#ars)"/></svg>`,
+  bybel: `<svg viewBox="0 0 200 150" ${G}><path d="M52 30l78-14 18 12-78 14z" fill="#efe1bf"/><path d="M52 30v92l18 12V42" fill="url(#ars)"/>
+    <path d="M70 42l78-14v92l-78 14z" fill="#efe1bf"/><path d="M70 42l78-14v92l-78 14z"/><path d="M76 46l66-12v80l-66 12z" stroke-dasharray="3 3"/>
+    <path d="M109 54v46M96 70l26-5" stroke-width="5"/><path d="M148 52h8v14h-8M148 86h8v14h-8" stroke-width="2.2"/><path d="M130 16l18 12" /></svg>`,
+  brief: `<svg viewBox="0 0 200 150" ${G}><path d="M40 28l112-10 8 104-112 10z" fill="#efe1bf"/><path d="M40 28l112-10 8 104-112 10z"/>
+    ${[40, 52, 64, 76, 88].map((y, i) => `<path d="M${54 + i * .5} ${y + 4}c20-3 40 2 60-2s20 1 ${i === 4 ? 10 : 30}-1" stroke-width="1.1"/>`).join('')}
+    <path d="M98 104c12-2 22 0 34-3" stroke-width="1.1"/><circle cx="72" cy="108" r="13" fill="url(#ars)"/><circle cx="72" cy="108" r="13"/><circle cx="72" cy="108" r="7"/>
+    <path d="M182 6c-26 18-48 46-62 84l4 2c14-36 38-64 58-86z" fill="url(#ars2)"/><path d="M120 90l-4 12" stroke-width="2"/></svg>`,
+  skildery: `<svg viewBox="0 0 200 150" ${G}><rect x="22" y="12" width="156" height="126" stroke-width="2.4"/><rect x="34" y="24" width="132" height="102" fill="url(#ars2)" opacity=".35"/>
+    <rect x="30" y="20" width="140" height="110"/><rect x="38" y="28" width="124" height="94" fill="#efe1bf"/>
+    <path d="M38 96l26-28 18 16 24-30 30 34 26-20v54H38z" fill="url(#ars)"/><circle cx="136" cy="48" r="9"/>
+    <path d="M70 122V96M70 96c-12-2-20 0-22-4 10-6 34-6 44 0-2 4-10 2-22 4z" stroke-width="2"/></svg>`,
+  kis: `<svg viewBox="0 0 200 150" ${G}><path d="M34 58h132v62H34z" fill="#efe1bf"/><path d="M34 58h132v62H34z"/><path d="M30 40h140l-4 18H34z" fill="url(#ars)"/>
+    <path d="M40 66h120v46H40z" stroke-dasharray="4 3"/><rect x="90" y="70" width="20" height="24" fill="#efe1bf"/><circle cx="100" cy="80" r="3"/><path d="M100 83v6"/>
+    <path d="M34 58v12h12M166 58v12h-12M34 120v-12h12M166 120v-12h-12" stroke-width="3.5"/><path d="M40 120v12h14v-12M146 120v12h14v-12"/></svg>`,
+  urn: `<svg viewBox="0 0 200 150" ${G}><path d="M82 10h36M86 10v14c-20 8-30 26-30 46 0 26 18 44 44 52 26-8 44-26 44-52 0-20-10-38-30-46V10" fill="#efe1bf"/>
+    <path d="M86 10v14c-20 8-30 26-30 46 0 26 18 44 44 52 26-8 44-26 44-52 0-20-10-38-30-46V10"/><path d="M58 60h84M57 76h86" stroke-width="1.2"/>
+    <path d="M60 64c6 6 74 6 80 0v10c-6 6-74 6-80 0z" fill="url(#ars)"/><path d="M58 46c-14 0-14 22 2 22M142 46c14 0 14 22-2 22"/><path d="M84 122h32l6 16H78z" fill="url(#ars2)"/></svg>`,
+};
+const TOPIC_GRAV = [['ZAR-munte', 'munt'], ['munt', 'munt'], ['Kruger', 'kruger'], ['Retief', 'wiel'], ['Voortrekker', 'wiel'], ['Boereoorlog', 'medalje'],
+  ['Churchill', 'churchill'], ['Britse', 'medalje'], ['Bybel', 'bybel'], ['boeke', 'bybel'], ['Dokument', 'brief'], ['kuns', 'skildery'], ['Kaapse', 'kis'], ['silwer', 'kis']];
+function gravureFor(topics) {
+  for (const naam of (topics || [])) for (const [k, g] of TOPIC_GRAV) if (naam.includes(k)) return GRAVURE[g];
+  return GRAVURE.urn;
+}
 
 async function loadFinds() {
   const q = new URLSearchParams({ filter: state.filter, q: $('searchBox').value, onderwerp: $('topicFilter').value });
   const data = await api('/api/vondste?' + q);
   state.warm = data.warm;
-  const box = $('finds');
-  box.innerHTML = data.vondste.map(cardHtml).join('');
+  $('finds').innerHTML = data.vondste.map(cardHtml).join('');
   $('findsEmpty').classList.toggle('hidden', data.vondste.length > 0);
 }
 function cardHtml(v) {
   const warm = v.telling >= state.warm;
-  const img = v.beeld ? `<img src="${esc(safeUrl(v.beeld))}" loading="lazy" referrerpolicy="no-referrer" alt="" onerror="this.remove()">` : '';
+  const k = safeId(v.sleutel);
+  const img = v.beeld ? `<img src="${esc(safeUrl(v.beeld))}" loading="lazy" referrerpolicy="no-referrer" alt="" onerror="this.parentNode.classList.add('noimg');this.remove()">` : '';
   const terms = (v.terme || []).slice(0, 7).map(t => `<span class="term ${String(t).startsWith('−') ? 'neg' : ''}">${esc(t)}</span>`).join('');
   const starred = v.status === 'gemerk';
-  return `<article class="card ${warm ? 'warm' : ''} ${v.status === 'nuut' ? 'new' : ''}" data-k="${safeId(v.sleutel)}">
-    <div class="thumb${img ? '' : ' noimg'}">${iconFor(v.onderwerpe)}${img}<span class="score ${warm ? 'warm' : ''}">${warm ? '🔥 ' : ''}${v.telling}</span></div>
+  return `<article class="card ${warm ? 'warm' : ''}" data-k="${k}">
+    ${warm ? '<div class="ribbon">WARM SPOOR</div>' : ''}${v.status === 'nuut' ? '<div class="stamp">NUUT</div>' : ''}
+    <div class="frame"><div class="thumb${img ? '' : ' noimg'}"><div class="grav">${gravureFor(v.onderwerpe)}</div>${img}</div>
+      <div class="seal ${warm ? 'warm' : ''}" title="Telling">${v.telling}</div></div>
+    <div class="plate">INV. ${esc(k.slice(0, 6).toUpperCase())} · ${esc(ago(v.eerste_gesien)).toUpperCase()}</div>
     <div class="body">
-      <a class="title" href="${esc(safeUrl(v.url))}" target="_blank" rel="noopener noreferrer" onclick="setStatus('${safeId(v.sleutel)}','gesien',true)">${esc(v.titel || v.url)}</a>
+      <a class="title" href="${esc(safeUrl(v.url))}" target="_blank" rel="noopener noreferrer" onclick="setStatus('${k}','gesien',true)">${esc(v.titel || v.url)}</a>
       ${v.prys ? `<div class="price">${esc(v.prys)}</div>` : ''}
-      <div class="meta">🏛 ${esc(v.bron_naam)} · ${esc(ago(v.eerste_gesien))}${v.basislyn ? ' · <span title="Was reeds daar by die eerste skandering">bestaande</span>' : ''}</div>
-      <div class="meta">${esc((v.onderwerpe || []).join(' · '))}</div>
+      <div class="meta">Vindplek: ${esc(v.bron_naam)}${v.basislyn ? ' · <span title="Was reeds daar by die eerste soektog">bestaande voorraad</span>' : ''}</div>
+      ${(v.onderwerpe || []).length ? `<div class="topics">${esc(v.onderwerpe.join(' · '))}</div>` : ''}
       <div class="terms">${terms}</div>
       <div class="actions">
-        <a class="btn primary" href="${esc(safeUrl(v.url))}" target="_blank" rel="noopener noreferrer" onclick="setStatus('${safeId(v.sleutel)}','gesien',true)">Maak oop ↗</a>
-        <button onclick="setStatus('${safeId(v.sleutel)}','${starred ? 'gesien' : 'gemerk'}')">${starred ? '★ Gemerk' : '☆ Merk'}</button>
-        <button title="Verberg" onclick="setStatus('${safeId(v.sleutel)}','${v.status === 'verberg' ? 'gesien' : 'verberg'}')">${v.status === 'verberg' ? '↩︎ Herstel' : '✕'}</button>
+        <a class="btn primary" href="${esc(safeUrl(v.url))}" target="_blank" rel="noopener noreferrer" onclick="setStatus('${k}','gesien',true)">Bekyk die stuk ↗</a>
+        <button onclick="setStatus('${k}','${starred ? 'gesien' : 'gemerk'}')">${starred ? '★ Gemerk' : '☆ Merk'}</button>
+        <button title="Verberg" onclick="setStatus('${k}','${v.status === 'verberg' ? 'gesien' : 'verberg'}')">${v.status === 'verberg' ? '↩︎ Herstel' : '✕'}</button>
       </div>
     </div></article>`;
 }
 async function setStatus(k, status, quiet=false) {
   const card = document.querySelector(`.card[data-k="${k}"]`);
-  if (quiet && card && !card.classList.contains('new')) return;
+  if (quiet && card && !card.querySelector('.stamp')) return;
   await api('/api/vondste/status', { sleutel: k, status });
-  if (!quiet) { loadFinds(); } else if (card) { card.classList.remove('new'); }
+  if (!quiet) { loadFinds(); } else if (card) { card.querySelector('.stamp')?.remove(); }
   refreshStatus();
 }
 async function markAllRead() { await api('/api/vondste/alles-gelees', {}); toast('Alles as gesien gemerk.'); loadFinds(); refreshStatus(); }
 
-/* ---------- soeklys ---------- */
+/* ---------- skatkaart (soeklys) ---------- */
 async function loadWatchlist() {
   const sl = state.soeklys = await api('/api/soeklys');
   $('boosters').value = lines(sl.versterkers); $('penalties').value = lines(sl.strafwoorde);
@@ -538,7 +765,7 @@ function renderTopics() {
         <h2>${esc(t.ikoon || '📌')} ${esc(t.naam)}</h2>
         <span class="small">${(t.sleutelwoorde || []).length} sleutelwoorde</span>
         <label class="sw"><input type="checkbox" ${t.aktief !== false ? 'checked' : ''} onchange="state.soeklys.onderwerpe[${i}].aktief=this.checked"> Aktief</label>
-        <span class="small">▾ wys/versteek</span>
+        <span class="small">▾ oop/toe</span>
       </div>
       ${t.nota ? `<p class="hint" style="margin-top:8px">${esc(t.nota)}</p>` : ''}
       <div class="topic-body">
@@ -585,13 +812,13 @@ async function loadSources() {
       <td>${esc(TYPE_NAME[tipe] || tipe)}</td>
       <td><span class="light ${light}"></span>${esc(text)}</td>
       <td>${b._vondste}</td>
-      <td class="nowrap"><input type="number" min="5" value="${b.interval_minute || ''}" placeholder="15" style="width:72px" onchange="updateSource(${i}, 'interval_minute', +this.value)"> min</td>
+      <td class="nowrap"><input type="number" min="5" value="${b.interval_minute || ''}" placeholder="15" style="width:76px" onchange="updateSource(${i}, 'interval_minute', +this.value)"> min</td>
       <td style="white-space:nowrap"><label class="sw"><input type="checkbox" ${b.aktief ? 'checked' : ''} onchange="updateSource(${i}, 'aktief', this.checked)"> Aan</label>
         <button onclick="testSource('${safeId(b.id)}', this)">Toets</button>
         <button class="danger" title="Verwyder" onclick="removeSource(${i})">🗑</button></td></tr>`;
   }).join('');
   $('discoverPanel').classList.toggle('hidden', !data.ontdek.length);
-  $('discoverList').innerHTML = data.ontdek.map(d => `<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)">
+  $('discoverList').innerHTML = data.ontdek.map(d => `<div class="row" style="padding:8px 0;border-bottom:1px solid #d6bf8e">
       <b style="min-width:200px">${esc(d.domein)}</b><span class="small" style="flex:1">${d.aantal}× gesien · bv. ${esc(d.voorbeeld_titel)}</span>
       <button class="green" onclick="discover('${safeId(d.domein)}','voeg')">➕ Voeg by</button><button onclick="discover('${safeId(d.domein)}','ignoreer')">Ignoreer</button></div>`).join('');
 }
@@ -620,6 +847,21 @@ async function discover(domein, aksie) {
 }
 
 /* ---------- instellings ---------- */
+const PROVIDERS = {
+  yahoo: { bediener: 'smtp.mail.yahoo.com', poort: 465,
+    hulp: 'Yahoo: gaan na <b>login.yahoo.com/account/security</b> → <b>Genereer app-wagwoord</b> (Generate app password), gee dit die naam "Radar", en plak die wagwoord hier.' },
+  gmail: { bediener: 'smtp.gmail.com', poort: 587,
+    hulp: 'Gmail: skakel eers <b>2-stap-verifikasie</b> aan, gaan dan na <b>myaccount.google.com/apppasswords</b>, skep een met die naam "Radar", en plak dit hier.' },
+  icloud: { bediener: 'smtp.mail.me.com', poort: 587,
+    hulp: 'iCloud: gaan na <b>account.apple.com</b> → Aanmelding en Sekuriteit → <b>App-spesifieke wagwoorde</b>, skep een vir "Radar", en plak dit hier. Gebruik jou @icloud.com-adres.' },
+  ander: { bediener: '', poort: 587, hulp: 'Vul die bediener en poort onder <b>Gevorderd</b> in (vra jou e-posverskaffer).' },
+};
+function providerChanged(keepServer = false) {
+  const p = PROVIDERS[$('mailProvider').value];
+  if (!keepServer && p.bediener) { $('mailServer').value = p.bediener; $('mailPort').value = p.poort; }
+  $('providerHelp').innerHTML = p.hulp;
+  if ($('mailProvider').value === 'ander') $('mailAdvanced').open = true;
+}
 async function loadSettings() {
   const s = state.settings = await api('/api/instellings');
   $('tgToken').value = s.telegram?.token || '';
@@ -628,10 +870,11 @@ async function loadSettings() {
   $('interval').value = s.skandeer_interval_minute; $('delay').value = s.wag_sekondes_per_werf;
   $('quietOn').checked = !!s.stil_ure?.aktief; $('quietFrom').value = s.stil_ure?.van || '22:00'; $('quietTo').value = s.stil_ure?.tot || '06:00';
   const m = s.epos || {};
-  $('mailOn').checked = !!m.aktief; $('mailServer').value = m.bediener || ''; $('mailPort').value = m.poort || 587;
+  $('mailOn').checked = !!m.aktief; $('mailServer').value = m.bediener || ''; $('mailPort').value = m.poort || 465;
   $('mailUser').value = m.gebruiker || ''; $('mailPass').value = m.wagwoord || ''; $('mailTo').value = m.aan || '';
-  loadPhone();
-  refreshStatus();
+  $('mailProvider').value = Object.keys(PROVIDERS).find(k => PROVIDERS[k].bediener && PROVIDERS[k].bediener === m.bediener) || (m.bediener ? 'ander' : 'yahoo');
+  providerChanged(true);
+  loadPush(); loadPhone(); refreshStatus();
 }
 function collectSettings() {
   const s = state.settings;
@@ -639,7 +882,8 @@ function collectSettings() {
   s.kennisgewing_drempel = +$('notifyScore').value || 7; s.warm_drempel = +$('warmScore').value || 11;
   s.skandeer_interval_minute = Math.max(5, +$('interval').value || 15); s.wag_sekondes_per_werf = Math.max(1, +$('delay').value || 3);
   s.stil_ure = { aktief: $('quietOn').checked, van: $('quietFrom').value, tot: $('quietTo').value };
-  s.epos = { aktief: $('mailOn').checked, bediener: $('mailServer').value.trim(), poort: +$('mailPort').value || 587,
+  if (!$('mailServer').value.trim()) providerChanged();
+  s.epos = { aktief: $('mailOn').checked, bediener: $('mailServer').value.trim(), poort: +$('mailPort').value || 465,
              gebruiker: $('mailUser').value.trim(), wagwoord: $('mailPass').value, aan: $('mailTo').value.trim() };
   return s;
 }
@@ -649,6 +893,34 @@ async function findChatId() {
     toast(`Gekoppel aan ${r.naam || 'jou foon'} ✓ — stuur nou 'n toetsboodskap.`); loadSettings(); }
   catch (e) { toast(e.message, true); }
 }
+async function testTelegram() { try { await api('/api/instellings', collectSettings()); await api('/api/telegram/toets', {}); toast('Toetsboodskap gestuur — kyk op jou foon 📱'); } catch (e) { toast(e.message, true); } }
+async function testEmail() {
+  if (!$('mailUser').value.trim() || !$('mailPass').value) return toast('Vul eers jou e-posadres en app-wagwoord in.', true);
+  $('mailOn').checked = true;
+  try { await api('/api/instellings', collectSettings()); toast('Stuur…'); await api('/api/epos/toets', {}); toast('Toets-e-pos gestuur ✓ — kyk in jou inkassie.'); }
+  catch (e) { toast(e.message, true); }
+}
+
+/* ---------- push (ntfy) ---------- */
+async function loadPush() {
+  try { const p = await api('/api/ntfy'); $('pushTopic').textContent = p.onderwerp; $('pushOn').checked = p.aktief; }
+  catch (e) { toast(e.message, true); }
+}
+async function togglePush(on) {
+  try { await api('/api/ntfy', { aktief: on }); toast(on ? 'Kennisgewings aan ✓ — druk "Stuur toets".' : 'Kennisgewings af.'); refreshStatus(); }
+  catch (e) { toast(e.message, true); }
+}
+async function testPush() {
+  try { if (!$('pushOn').checked) { $('pushOn').checked = true; await api('/api/ntfy', { aktief: true }); }
+    await api('/api/ntfy/toets', {}); toast('Toets gestuur — kyk op jou iPhone 🔔'); refreshStatus(); }
+  catch (e) { toast(e.message, true); }
+}
+async function copyTopic() {
+  const txt = $('pushTopic').textContent;
+  try { await navigator.clipboard.writeText(txt); toast('Gekopieer ✓'); }
+  catch { const r = document.createRange(); r.selectNodeContents($('pushTopic')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast('Gekies — druk Kopieer'); }
+}
+
 /* ---------- iPhone ---------- */
 const ON_THIS_PC = ['localhost', '127.0.0.1'].includes(location.hostname);
 async function loadPhone() {
@@ -674,8 +946,6 @@ async function newPhoneKey() {
   try { await api('/api/foon/nuwe-sleutel', {}); toast('Nuwe PIN gemaak ✓'); if (ON_THIS_PC) loadPhone(); else location.href = '/koppel'; }
   catch (e) { toast(e.message, true); }
 }
-async function testTelegram() { try { await api('/api/instellings', collectSettings()); await api('/api/telegram/toets', {}); toast('Toetsboodskap gestuur — kyk op jou foon 📱'); } catch (e) { toast(e.message, true); } }
-async function testEmail() { try { await api('/api/instellings', collectSettings()); await api('/api/epos/toets', {}); toast('Toets-e-pos gestuur ✓'); } catch (e) { toast(e.message, true); } }
 
 /* ---------- begin ---------- */
 refreshStatus(); loadFinds(); api('/api/soeklys').then(sl => { state.soeklys = sl;

@@ -94,6 +94,9 @@ class Database:
         with self._lock:
             self._conn.execute("PRAGMA journal_mode=WAL")
             self._conn.executescript(SCHEMA)
+            cols = {r[1] for r in self._conn.execute("PRAGMA table_info(items)")}
+            if "beeld_gesoek" not in cols:  # nuwer weergawe: onthou of ons al 'n foto probeer kry het
+                self._conn.execute("ALTER TABLE items ADD COLUMN beeld_gesoek INTEGER DEFAULT 0")
             self._conn.commit()
 
     # ---------- algemene hulp ----------
@@ -246,6 +249,18 @@ class Database:
             (minimum, warm, minimum, minimum, since),
         ) or {}
         return {k: (v or 0) for k, v in row.items()}
+
+    def needs_image(self, minimum: int, limit: int = 20) -> list[dict]:
+        """Vondste sonder foto waarvoor ons nog nie gesoek het nie (eers dié wat nog gestuur moet word)."""
+        return self._all(
+            "SELECT sleutel, url, telling FROM items WHERE telling >= ? AND COALESCE(beeld, '') = '' "
+            "AND COALESCE(beeld_gesoek, 0) = 0 AND status != 'verberg' "
+            "ORDER BY gestuur ASC, telling DESC, eerste_gesien DESC LIMIT ?",
+            (minimum, limit),
+        )
+
+    def set_image(self, key: str, url: str) -> None:
+        self._exec("UPDATE items SET beeld = ?, beeld_gesoek = 1 WHERE sleutel = ?", (url or "", key))
 
     def set_status(self, key: str, status: str) -> None:
         self._exec("UPDATE items SET status=? WHERE sleutel=?", (status, key))

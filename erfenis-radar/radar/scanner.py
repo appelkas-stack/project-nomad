@@ -12,7 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urlsplit
 
-from . import config
+from . import beelde, config
 from .alerts import Alerter, in_quiet_hours
 from .bronne import domain_of, get_source, needs_query
 from .bronne import outo
@@ -236,6 +236,7 @@ class Scanner:
             self.db.set_meta("laaste_skandering", now_iso())
             self.db.log(f"Skandering klaar: {len(sources)} bronne, {sum(s['nuut'] for s in summaries)} nuwe items, "
                         f"{total_new} nuwe vondste.")
+            self.enrich_images()
             self.send_pending()
             self.db.prune()
             return summaries
@@ -243,6 +244,36 @@ class Scanner:
             self.busy = False
             self.progress = ""
             self._scan_lock.release()
+
+    def enrich_images(self, limit: int | None = None) -> int:
+        """Gee vondste sonder foto 'n foto van hul eie bladsy (voor die kennisgewings uitgaan)."""
+        minimum, _, _ = self.thresholds()
+        limit = int(self.settings.get("fotos_per_rondte", 20)) if limit is None else limit
+        todo = self.db.needs_image(minimum, limit) if limit > 0 else []
+        if not todo:
+            return 0
+        self.progress = f"Soek foto's vir {len(todo)} vondste…"
+
+        def one(row: dict) -> bool:
+            target = beelde.real_target(row["url"])
+            if any(h in domain_of(target) for h in beelde.SKIP_HOSTS):
+                self.db.set_image(row["sleutel"], "")
+                return False
+            try:
+                page = self.fetcher.get(target, accept="text/html,application/xhtml+xml")
+                img = beelde.find_image(page.content, page.url)
+            except Exception as exc:  # noqa: BLE001 - geen foto is nie 'n ramp nie
+                log.info("Geen foto vir %s: %s", target, exc)
+                img = ""
+            self.db.set_image(row["sleutel"], img)
+            return bool(img)
+
+        workers = max(1, min(int(self.settings.get("gelyktydige_werwe", 6)), len(todo)))
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            found = sum(pool.map(one, todo))
+        if found:
+            self.db.log(f"📷 {found} foto's gevind vir vondste sonder prentjie.")
+        return found
 
     def send_pending(self) -> int:
         minimum, threshold, warm = self.thresholds()

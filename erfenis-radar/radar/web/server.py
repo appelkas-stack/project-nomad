@@ -9,6 +9,8 @@ import hashlib
 import html
 import json
 import re
+import secrets
+import smtplib
 import threading
 from http import cookies
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -36,21 +38,38 @@ PUBLIC_FILES = {
     "/ikoon-180.png": "image/png",
     "/ikoon-192.png": "image/png",
     "/ikoon-512.png": "image/png",
+    "/fonte/fonte.css": "text/css; charset=utf-8",
+    "/fonte/Cinzel.woff2": "font/woff2",
+    "/fonte/EBGaramond.woff2": "font/woff2",
+    "/fonte/EBGaramond-italic.woff2": "font/woff2",
+    "/fonte/SpecialElite.woff2": "font/woff2",
 }
 
 LOGIN_HTML = """<!DOCTYPE html><html lang="af"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#2f5d46">
-<link rel="apple-touch-icon" href="/ikoon-180.png"><title>Erfenis-Radar — koppel</title>
-<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#2f5d46;
-font:18px/1.5 system-ui,-apple-system,sans-serif;color:#2a2418}form{background:#fffdf8;border-radius:18px;padding:28px 24px;
-width:min(92vw,380px);box-shadow:0 10px 40px rgba(0,0,0,.25);text-align:center}h1{margin:0 0 6px;font-size:24px}
-p{color:#6d624f;font-size:16px}input{font:inherit;font-size:30px;letter-spacing:10px;text-align:center;width:100%;
-padding:12px;border:2px solid #e3d9c6;border-radius:12px;box-sizing:border-box}button{margin-top:16px;width:100%;
-font:inherit;font-weight:600;padding:14px;border:0;border-radius:12px;background:#a87a22;color:#fff}
-.err{color:#b3402a;font-weight:600}</style></head><body>
-<form method="post" action="/koppel"><img src="/ikoon-180.png" width="72" height="72" alt="" style="border-radius:16px">
-<h1>Erfenis-Radar</h1><p>Tik die 6-syfer PIN wat op jou rekenaar se paneel wys (Instellings → iPhone).</p>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#2a190d">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="/ikoon-180.png"><link rel="stylesheet" href="/fonte/fonte.css">
+<title>Erfenis-Radar — koppel</title>
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;
+background:radial-gradient(ellipse 80% 50% at 50% 0,rgba(255,190,100,.18),transparent 70%),
+repeating-linear-gradient(90deg,rgba(255,235,200,.02) 0 1px,transparent 1px 7px,rgba(0,0,0,.05) 7px 9px,transparent 9px 23px),
+linear-gradient(180deg,#2c1b10,#140c07);font:19px/1.5 'EB Garamond',Georgia,serif;color:#2b1d12}
+form{width:min(92vw,390px);padding:30px 26px 26px;text-align:center;border-radius:2px;
+background:radial-gradient(circle at 15% 8%,rgba(255,255,255,.55),transparent 42%),radial-gradient(circle at 85% 95%,rgba(150,105,40,.2),transparent 55%),#f3e6c8;
+box-shadow:0 0 0 1px #6b4a24,0 0 0 7px #c9a24a,0 0 0 8px #5e4212,0 20px 50px rgba(0,0,0,.6),inset 0 0 50px rgba(140,100,40,.25)}
+h1{margin:12px 0 2px;font:700 25px 'Cinzel',Georgia,serif;letter-spacing:4px;text-transform:uppercase;color:#4a2c16}
+.sub{margin:0 0 4px;font-style:italic;color:#5a4630;font-size:16px}
+p{color:#5a4630;font-size:17px}hr{border:0;border-top:3px double #c3a774;margin:14px 0}
+input{font:700 30px 'Cinzel',Georgia,serif;letter-spacing:10px;text-align:center;width:100%;padding:12px;border:1px solid #a88a58;
+border-radius:3px;box-sizing:border-box;background:#fffaf0;color:#2b1d12;box-shadow:inset 0 1px 3px rgba(90,60,20,.2)}
+button{margin-top:16px;width:100%;font:700 17px 'Cinzel',Georgia,serif;letter-spacing:1.5px;padding:14px;border:1px solid #5e4212;
+border-radius:4px;color:#2b1d12;background:linear-gradient(180deg,#f6df98,#d0a648 45%,#a77d2c);
+box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 2px 5px rgba(0,0,0,.4)}
+.err{color:#8e2a1c;font-weight:600}</style></head><body>
+<form method="post" action="/koppel"><img src="/ikoon-180.png" width="76" height="76" alt="" style="border-radius:17px;box-shadow:0 3px 8px rgba(0,0,0,.4)">
+<h1>Erfenis-Radar</h1><p class="sub">Die Argief</p><hr>
+<p>Tik die 6-syfer PIN wat op jou rekenaar wys (Instellings → iPhone).</p>
 {fout}<input name="pin" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" autofocus required>
 <button type="submit">Koppel my iPhone</button></form></body></html>"""
 
@@ -91,6 +110,7 @@ class App:
             "drempels": {"minimum": minimum, "kennisgewing": threshold, "warm": warm},
             "telegram_gereed": alerter.telegram_ready,
             "epos_gereed": alerter.email_ready,
+            "push_gereed": alerter.ntfy_ready,
             "aantal_bronne": len(bronne),
             "bronne_met_probleme": probleme,
             "foon_aktief": bool((settings.get("foon") or {}).get("aktief")),
@@ -221,7 +241,7 @@ class App:
 
     def instellings_post(self, body):
         current = config.load("instellings")
-        current.update({k: v for k, v in body.items() if not k.startswith("_") and k != "foon"})
+        current.update({k: v for k, v in body.items() if not k.startswith("_") and k not in ("foon", "ntfy")})
         config.save("instellings", current)
         self.scanner.reload()
         return {"ok": True}
@@ -250,6 +270,37 @@ class App:
     def foon_nuut(self, _body):
         foon.new_secrets()
         return self.foon_get({})
+
+    # ---------- push (ntfy) ----------
+    def ntfy_get(self, _q):
+        settings = config.load("instellings")
+        push = settings.setdefault("ntfy", {})
+        if not push.get("onderwerp"):
+            # Die onderwerp-naam is die "sleutel": lank en onraaibaar.
+            push["onderwerp"] = "erfenis-radar-" + secrets.token_hex(6)
+            push.setdefault("bediener", "https://ntfy.sh")
+            config.save("instellings", settings)
+        return {"aktief": bool(push.get("aktief")), "onderwerp": push["onderwerp"],
+                "bediener": push.get("bediener") or "https://ntfy.sh"}
+
+    def ntfy_post(self, body):
+        info = self.ntfy_get({})
+        settings = config.load("instellings")
+        settings["ntfy"]["aktief"] = bool(body.get("aktief"))
+        config.save("instellings", settings)
+        self.scanner.reload()
+        return {**info, "aktief": settings["ntfy"]["aktief"]}
+
+    def ntfy_toets(self, _body):
+        alerter = Alerter(config.load("instellings"))
+        if not alerter.ntfy_ready:
+            raise ValueError("Skakel eers push-kennisgewings aan.")
+        try:
+            alerter.ntfy_text("Erfenis-Radar is gekoppel ✓", "Van nou af kry jy elke nuwe vonds hier, met 'n foto. "
+                                                             "Tik op 'n kennisgewing om die stuk oop te maak.")
+        except Exception as exc:  # noqa: BLE001
+            raise ValueError(f"Kon nie stuur nie: {exc}") from exc
+        return {"ok": True}
 
     def skandeer(self, _body):
         started = self._scan_async()
@@ -296,7 +347,15 @@ class App:
         alerter = Alerter(config.load("instellings"))
         if not alerter.email_ready:
             raise ValueError("E-pos is nog nie opgestel nie.")
-        alerter.email("Erfenis-Radar toets", "<p>✅ E-pos werk! Hier kom jou vondste.</p>")
+        try:
+            alerter.email("Erfenis-Radar: jou ekspedisie-verslae kom hierheen",
+                          "<p style='font-size:18px'>✅ <b>Dit werk!</b></p><p>Elke nuwe vonds kom voortaan hierheen, "
+                          "met 'n foto en 'n knoppie om die stuk dadelik oop te maak.</p>")
+        except smtplib.SMTPAuthenticationError as exc:
+            raise ValueError("Die e-posdiens het die wagwoord geweier. Gebruik 'n App-wagwoord (nie jou gewone "
+                             "wagwoord nie) — sien die stappe hierbo.") from exc
+        except (OSError, smtplib.SMTPException) as exc:
+            raise ValueError(f"Kon nie die e-pos stuur nie: {exc}") from exc
         return {"ok": True}
 
 
@@ -308,6 +367,7 @@ def make_handler(app: App):
         "/api/bronne": app.bronne_get,
         "/api/instellings": app.instellings_get,
         "/api/foon": app.foon_get,
+        "/api/ntfy": app.ntfy_get,
     }
     post_routes = {
         "/api/vondste/status": app.vonds_status,
@@ -324,6 +384,8 @@ def make_handler(app: App):
         "/api/epos/toets": app.epos_toets,
         "/api/foon": app.foon_post,
         "/api/foon/nuwe-sleutel": app.foon_nuut,
+        "/api/ntfy": app.ntfy_post,
+        "/api/ntfy/toets": app.ntfy_toets,
     }
     allowed_hosts = {f"localhost:{app.port}", f"127.0.0.1:{app.port}"}
 
@@ -333,12 +395,12 @@ def make_handler(app: App):
         def log_message(self, *_args):  # stil
             return
 
-        def _send(self, code: int, payload, ctype="application/json; charset=utf-8"):
+        def _send(self, code: int, payload, ctype="application/json; charset=utf-8", cache="no-store"):
             body = payload if isinstance(payload, bytes) else json.dumps(payload, ensure_ascii=False).encode("utf-8")
             self.send_response(code)
             self.send_header("Content-Type", ctype)
             self.send_header("Content-Length", str(len(body)))
-            self.send_header("Cache-Control", "no-store")
+            self.send_header("Cache-Control", cache)
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("Referrer-Policy", "no-referrer")
             self.end_headers()
@@ -383,7 +445,7 @@ def make_handler(app: App):
                 start = f"/koppel?sleutel={key}"
             manifest = {
                 "name": "Erfenis-Radar", "short_name": "Radar", "start_url": start, "scope": "/",
-                "display": "standalone", "background_color": "#f5f0e6", "theme_color": "#2f5d46",
+                "display": "standalone", "background_color": "#1f140c", "theme_color": "#2a190d",
                 "icons": [{"src": "/ikoon-192.png", "sizes": "192x192", "type": "image/png"},
                           {"src": "/ikoon-512.png", "sizes": "512x512", "type": "image/png"}],
             }
@@ -392,7 +454,8 @@ def make_handler(app: App):
         def do_GET(self):  # noqa: N802
             parts = urlsplit(self.path)
             if parts.path in PUBLIC_FILES:
-                return self._send(200, (STATIC / parts.path.lstrip("/")).read_bytes(), PUBLIC_FILES[parts.path])
+                return self._send(200, (STATIC / parts.path.lstrip("/")).read_bytes(), PUBLIC_FILES[parts.path],
+                                  cache="public, max-age=604800")
             if parts.path == "/manifest.webmanifest":
                 return self._manifest()
             if parts.path == "/koppel":

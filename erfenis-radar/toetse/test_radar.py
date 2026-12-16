@@ -8,7 +8,9 @@ import unittest
 import urllib.error
 import urllib.request
 
-TMP = tempfile.mkdtemp(prefix="radar-toets-")
+# Een gedeelde toets-gids, ook as hierdie module twee keer gelaai word (as test_radar én toetse.test_radar).
+TMP = os.environ.get("RADAR_TOETS_GIDS") or tempfile.mkdtemp(prefix="radar-toets-")
+os.environ["RADAR_TOETS_GIDS"] = TMP
 os.environ["RADAR_DATA"] = TMP
 
 from radar import config  # noqa: E402

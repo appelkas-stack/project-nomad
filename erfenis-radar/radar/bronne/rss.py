@@ -68,6 +68,11 @@ def parse(content: bytes, base_url: str = "") -> list[dict]:
         enc = it.find("enclosure")
         if not img and enc is not None and (enc.get("type") or "").startswith("image"):
             img = enc.get("url", "")
+        if not img:  # bv. Bing Nuus se <News:Image>
+            for child in it:
+                if _local(child.tag).lower() in ("image", "thumbnail") and (child.text or "").strip().startswith("http"):
+                    img = child.text.strip()
+                    break
         src = it.find("source")
         src_url = src.get("url") if src is not None and src.get("url") else link
         items.append({

@@ -123,6 +123,7 @@ def _apply_env_overrides(data: dict) -> None:
     mail = data.setdefault("epos", {})
     for env, key in (
         ("RADAR_EPOS_BEDIENER", "bediener"),
+        ("RADAR_EPOS_POORT", "poort"),
         ("RADAR_EPOS_GEBRUIKER", "gebruiker"),
         ("RADAR_EPOS_WAGWOORD", "wagwoord"),
         ("RADAR_EPOS_AAN", "aan"),
@@ -130,3 +131,5 @@ def _apply_env_overrides(data: dict) -> None:
         if os.environ.get(env):
             mail[key] = os.environ[env]
             mail["aktief"] = True
+    if os.environ.get("RADAR_NTFY_ONDERWERP"):
+        data.setdefault("ntfy", {}).update({"onderwerp": os.environ["RADAR_NTFY_ONDERWERP"], "aktief": True})

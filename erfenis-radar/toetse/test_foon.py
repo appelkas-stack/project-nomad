@@ -169,6 +169,31 @@ class PhoneAccessTests(unittest.TestCase):
         self.assertEqual(m["display"], "standalone")
         self.assertEqual(m["start_url"], f"/koppel?sleutel={key}")
 
+    def test_fonts_are_public_but_nothing_else(self):
+        code, headers, raw = self.phone("/fonte/fonte.css")
+        self.assertEqual(code, 200)
+        self.assertIn("text/css", headers["Content-Type"])
+        self.assertIn(b"@font-face", raw)
+        code, headers, raw = self.phone("/fonte/Cinzel.woff2")
+        self.assertEqual(code, 200)
+        self.assertEqual(headers["Content-Type"], "font/woff2")
+        self.assertTrue(raw.startswith(b"wOF2"))
+        self.assertIn("max-age", headers["Cache-Control"])
+        code, _, _ = self.phone("/fonte/../server.py")
+        self.assertNotEqual(code, 200)
+        code, _, _ = self.phone("/fonte/LISENSIES.txt")
+        self.assertNotEqual(code, 200)
+        code, _, raw = self.phone("/koppel")
+        self.assertIn(b"/fonte/fonte.css", raw)
+
+    def test_settings_save_cannot_overwrite_push_topic(self):
+        before = self.local("/api/ntfy")
+        settings = self.local("/api/instellings")
+        settings["ntfy"] = {"aktief": True, "onderwerp": "iemand-anders", "bediener": "https://kwaad.example"}
+        self.local("/api/instellings", settings)
+        after = self.local("/api/ntfy")
+        self.assertEqual(before, after)
+
 
 class ServerManagerTests(unittest.TestCase):
     def test_switches_between_local_and_lan(self):
@@ -207,7 +232,7 @@ class TelegramBotTests(unittest.TestCase):
         cls.app = App(cls.db, cls.scanner, 8765)
         cls.bot = TelegramBot(cls.app)
         res = cls.scanner.matcher.score("Paul Kruger signed letter 1898, ZAR Staatspresident, original")
-        cls.key, _ = cls.db.upsert_item({"url": "https://voorbeeld.co.za/lot/1", "titel": "Paul Kruger signed letter 1898",
+        cls.key, _ = cls.db.upsert_item({"url": f"{cls.web.base}/lot/1", "titel": "Paul Kruger signed letter 1898",
                                          "prys": "R 45 000"}, {"id": "toets", "naam": "Toets-veiling"}, res, False)
 
     @classmethod

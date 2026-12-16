@@ -64,6 +64,19 @@ ALERTS_ATOM = """<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w
 </feed>"""
 
 
+ITEM_PAGES = {
+    # Lot 104 het geen foto in die katalogus nie: die radar moet dit op die lot se eie bladsy kry.
+    "/lot/104": """<html><head><meta property="og:image" content="/img/104-groot.jpg">
+<meta property="og:title" content="Lot 104"></head><body><img src="/logo.png" class="logo"></body></html>""",
+    "/articles/1892-penny": """<html><head><script type="application/ld+json">
+{"@context":"https://schema.org","@type":"NewsArticle","image":[{"@type":"ImageObject","url":"/img/penny.jpg"}]}
+</script></head><body><p>Penny</p></body></html>""",
+    "/churchill-letter": """<html><body><header><img src="/site-logo.png"></header><main>
+<img src="/img/thumb.jpg" width="60"><figure class="wp-block-image"><img src="/img/churchill-brief.jpg" width="900"
+alt="Churchill letter"></figure></main></body></html>""",
+}
+
+
 class FakeWeb:
     """Een plaaslike bediener vir al die nagemaakte werwe + 'n nagemaakte Telegram-API."""
 
@@ -72,6 +85,8 @@ class FakeWeb:
         self.broken = False
         self.telegram_calls: list[tuple[str, dict]] = []
         self.telegram_updates: list[dict] = []  # wat die nagemaakte bot se getUpdates teruggee
+        self.ntfy_calls: list[dict] = []  # push-boodskappe (nagemaakte ntfy.sh)
+        self.hits: list[str] = []  # elke GET-pad, om te tel hoeveel keer 'n bladsy besoek is
         fake = self
 
         class H(BaseHTTPRequestHandler):
@@ -88,6 +103,7 @@ class FakeWeb:
 
             def do_GET(self):  # noqa: N802
                 path = urlsplit(self.path).path
+                fake.hits.append(path)
                 site = f"http://{self.headers.get('Host')}"
                 if path == "/robots.txt":
                     return self._send(200, "User-agent: *\nDisallow: /geheim\n", "text/plain")
@@ -112,16 +128,22 @@ class FakeWeb:
                     return self._send(200, "<html><body class='woocommerce'><link href='/wp-content/x.css'></body></html>")
                 if path == "/nuus.xml":
                     q = parse_qs(urlsplit(self.path).query).get("q", [""])[0]
-                    return self._send(200, NEWS_RSS.replace("ZAR proof penny", f"ZAR proof penny ({q})"),
-                                      "application/rss+xml")
+                    body = NEWS_RSS.replace("ZAR proof penny", f"ZAR proof penny ({q})")
+                    return self._send(200, body.replace("https://news.example", site), "application/rss+xml")
                 if path == "/alerts.xml":
-                    return self._send(200, ALERTS_ATOM, "application/atom+xml")
+                    return self._send(200, ALERTS_ATOM.replace("https://www.antiques-blog.example", site),
+                                      "application/atom+xml")
+                if path in ITEM_PAGES:
+                    return self._send(200, ITEM_PAGES[path])
                 return self._send(404, "nie gevind nie")
 
             def do_POST(self):  # noqa: N802
                 length = int(self.headers.get("Content-Length") or 0)
                 body = json.loads(self.rfile.read(length) or b"{}")
                 path = urlsplit(self.path).path
+                if path == "/":
+                    fake.ntfy_calls.append(body)
+                    return self._send(200, json.dumps({"id": "x", "event": "message"}), "application/json")
                 if path.startswith("/bot"):
                     method = path.rsplit("/", 1)[-1]
                     fake.telegram_calls.append((method, body))

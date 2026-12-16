@@ -3,7 +3,10 @@
 **Jou persoonlike radar vir skaars erfenisstukke.** Erfenis-Radar hou Suid-Afrikaanse veilinghuise,
 antiekwinkels, bob shop, Gumtree, eBay, Britse veilings en die nuus dop. Die oomblik dat iets
 waardevols verskyn (Kruger ponde, ZAR-munte, Kruger- of Churchill-briewe, Boereoorlog-items,
-Voortrekker-Bybels, Pierneef …), kry jy 'n boodskap op jou foon. Soos 'n vlieg op 'n drol.
+Voortrekker-Bybels, Pierneef …), kry jy 'n boodskap op jou iPhone, met 'n foto. Soos 'n vlieg op 'n drol.
+
+Die kontrolepaneel heet **Die Argief**: 'n ou biblioteeksaal met boekrakke, koper en perkament.
+Elke vonds hang soos 'n museumstuk in 'n vergulde raam, met 'n wasseël vir sy telling.
 
 ---
 
@@ -14,59 +17,61 @@ Voortrekker-Bybels, Pierneef …), kry jy 'n boodskap op jou foon. Soos 'n vlieg
 2. **Dubbelkliek op `BEGIN_RADAR.bat`** (Windows) of `begin_radar.sh` (Mac/Linux).
    Die eerste keer neem dit een minuut. Jou blaaier maak die kontrolepaneel oop
    by **<http://localhost:8765>**.
-3. **Koppel jou foon** onder ⚙️ *Instellings → Telegram*. Volg die 5 stappe op die skerm.
+3. **Kies hoe jy wil hoor** onder ⚙️ *Instellings → Hoe moet ek jou laat weet?*:
+   **e-pos** (Yahoo, Gmail of iCloud) en/of 'n **kennisgewing** via die gratis ntfy-app. 5 minute.
 
 Los die swart venster oop: so lank as dit oop is, skandeer die radar elke 15 minute.
 
 ## 📱 Wat jy op jou foon kry
 
 ```
-🔥 WARM VONDS  (telling 16)
+🔥 WARM VONDS · telling 16              [foto van die stuk]
 Lot 101: 1898 ZAR Single 9 Pond, NGC MS62
-💰 R 450 000
-🏛 Russell Kaplan Auctioneers
-🔎 ZAR-munte & Kruger ponde · single 9, ngc, ms6*
-👉 Maak oop
+💰 R 450 000 · Russell Kaplan Auctioneers
+ZAR-munte & Kruger ponde
+                                         [ Maak oop ]
 ```
 
 * **🔥 Warm** (telling 11+): kom altyd deur, ook in jou stil ure.
 * **⭐ Nuwe vonds** (telling 7+): kom dadelik deur (of die oggend, as stil ure aan is).
 * Alles vanaf telling 4 wys op die paneel.
-* Onder elke boodskap is knoppies **⭐ Merk** en **✕ Verberg**: tik en dis gedoen.
+* Tik op die boodskap en die veiling se bladsy gaan oop.
 
-## 📲 Op jou iPhone
+### Kies jou kanaal (een of albei)
 
-Daar is twee maniere, en hulle werk saam:
+**✉️ E-pos: werk met die Mail-app.** Elke e-pos lyk soos 'n museumverslag, met die foto,
+die prys en 'n knoppie *Bekyk die stuk*.
 
-### 1. Telegram-opdragte: werk oral (ook weg van die huis)
+1. Kies jou e-posdiens (Yahoo, Gmail of iCloud). Die radar vul self die bediener in.
+2. Maak 'n **app-wagwoord**. Jou gewone wagwoord werk nie, en dis beter so: die app-wagwoord
+   kan net e-pos stuur, en jy kan dit enige tyd intrek.
+   * **Yahoo:** <https://login.yahoo.com/account/security> → *Generate app password* → naam "Radar".
+   * **Gmail:** skakel eers 2-stap-verifikasie aan, dan <https://myaccount.google.com/apppasswords>.
+   * **iCloud:** <https://account.apple.com> → *Aanmelding en sekuriteit* → *App-spesifieke wagwoorde*.
+3. Plak jou adres en die app-wagwoord, en druk **📨 Stuur toets-e-pos**.
 
-Stel eers Telegram op (Instellings → Telegram, 5 minute). Dan kan jy vir jou bot tik:
+**🔔 Kennisgewing: die vinnigste.** 'n Kennisgewing met foto op jou sluitskerm, sekondes nadat 'n
+stuk verskyn. Dit gebruik die gratis **ntfy**-app (geen rekening of telefoonnommer nodig nie).
 
-| Opdrag | Wat dit doen |
-|---|---|
-| `/warm` | Wys net die warm vondste 🔥 |
-| `/nuut` | Die nuutste vondste |
-| `/gemerk` | Jou ⭐ gemerkte stukke |
-| `/soek kruger brief` | Soek in al die vondste (of tik net die woorde) |
-| `/status` | Hoe gaan dit met die radar? Watter bronne het probleme? |
-| `/skandeer` | Skandeer nou dadelik |
-| `/voeg https://…` | Hou 'n nuwe veiling of winkel dop |
-| `/woord voortrekker kis` | Laat die radar ook na hierdie woorde soek |
-| `/stil` | Stil ure in die nag aan of af |
-| `/app` | Kry die skakel om die app op jou iPhone te sit |
+1. Laai **ntfy** uit die App Store: <https://apps.apple.com/app/id1625396347>.
+2. Tik **+** en tik die naam wat onder *Instellings* wys (bv. `erfenis-radar-3f9a1c07b2d4`), dan **Subscribe**.
+3. Merk **Kennisgewings aan** en druk **🔔 Stuur toets**.
 
-💡 **Kortpad:** sien jy 'n werf in Safari wat die radar moet dophou? Tik **Deel** → **Telegram** → kies
-jou bot. Die radar voeg dit self by en laat weet jou.
+Die naam is jou geheime sleutel: dis lank en onraaibaar, maar wie dit ken, kan jou kennisgewings
+lees. Deel dit met niemand nie. (Die boodskappe gaan via die openbare diens ntfy.sh; dis net
+titels, pryse en skakels van openbare veilings, maar weet dit.)
 
-Die bot antwoord net vir *jou* Telegram-gesprek. Ander mense wat jou bot vind, kry niks.
+*Gebruik jy wel Telegram?* Dit werk nog steeds: maak **Ander: Telegram** onder die kanale oop.
 
-### 2. Die volle paneel as 'n app op jou tuisskerm (dieselfde Wi-Fi)
+## 📲 Die Argief as app op jou iPhone
 
-1. Op die rekenaar: **Instellings → 📲 Gebruik op jou iPhone** → merk **Foon-toegang aan**.
+Die e-posse en kennisgewings werk oral. Wil jy ook die volle Argief op jou foon blaai (dieselfde Wi-Fi):
+
+1. Op die rekenaar: **Instellings → 📲 Die Argief as app op jou iPhone** → merk **Foon-toegang aan**.
    *Windows vra dalk of Python op die netwerk mag kommunikeer: kies **Allow / Toelaat**
    (privaat netwerk).*
 2. Maak jou iPhone se **Kamera** oop en rig dit op die QR-kode. Tik die skakel.
-3. In Safari: **Deel** → **Voeg by tuisskerm** → **Voeg by**. Nou het jy 'n 📡 Radar-app.
+3. In Safari: **Deel** → **Voeg by tuisskerm** → **Voeg by**. Nou het jy 'n koperkompas-ikoon *Radar*.
 4. Vra die app 'n PIN, tik die 6 syfers wat op die rekenaar wys (een keer).
 
 Veiligheid: net jou rekenaar kom sonder sleutel in. 'n Foon moet die QR-kode skandeer of die PIN
@@ -80,8 +85,21 @@ en op die iPhone (dieselfde rekening). Gebruik dan die rekenaar se Tailscale-adr
 veiliger.
 
 *Onthou:* die radar loop op jou rekenaar. Is die rekenaar af of slaap dit, dan is daar geen nuwe
-vondste of Telegram-antwoorde nie. Stel die rekenaar se slaapmodus op "nooit" terwyl dit
+vondste of boodskappe nie. Stel die rekenaar se slaapmodus op "nooit" terwyl dit
 ingeprop is, of gebruik die wolk-opsie hieronder vir boodskappe.
+
+## 🏛 Die Argief: foto's en gravures
+
+* **Foto's van die web:** gee 'n bron self nie 'n foto nie, besoek die radar die stuk se eie bladsy
+  en neem die hooffoto (dieselfde een wat jy sien as jy 'n skakel op WhatsApp deel). Dit gebeur
+  een keer per stuk, net vir stukke wat by jou soeklys pas, en vóór die boodskap gestuur word,
+  sodat die foto saamkom. (Instelling `fotos_per_rondte`, verstek 20 per skandering.)
+* **Gravures:** kry die radar geen foto nie, wys die Argief 'n gravure wat by die onderwerp pas:
+  'n munt, 'n portret, 'n waenwiel, 'n medalje, 'n Bybel, 'n brief met lakseël, 'n skildery …
+* **Die kaartjie:** 'n rooi lint *WARM SPOOR*, 'n *NUUT*-stempel, 'n inventarisnommer, die
+  vindplek, en die woorde wat die telling gegee het. Die seël is groen (goed) of rooi (warm).
+* Die lettertipes (Cinzel, EB Garamond, Special Elite) kom saam met die program en werk ook
+  sonder internet.
 
 ## 🧠 Hoe besluit die radar wat waardevol is?
 
@@ -108,7 +126,7 @@ Engels en Nederlands:
 Dit verstaan "valse vriende": *Churchill China*-teekoppies, die *Kruger-wildtuin*,
 *Krugerrande*, *Nelson Mandela* en *Kitchener, Ontario* word geïgnoreer.
 
-Jy kan alles self verander onder 📜 **My soeklys**: sleutelwoorde byvoeg, punte gee
+Jy kan alles self verander onder 🗺 **Skatkaart**: sleutelwoorde byvoeg, punte gee
 (`veldpond = 10`) of hele onderwerpe byvoeg (bv. "Jan Smuts").
 
 ## 🏛 Bronne
@@ -151,7 +169,8 @@ vind self uit of dit 'n Shopify-winkel, 'n WooCommerce-winkel, 'n RSS-voer of 'n
 
 Wil jy boodskappe kry selfs as jou rekenaar af is? Gebruik GitHub Actions. Sien
 [`wolk/erfenis-radar.yml`](wolk/erfenis-radar.yml) vir die stappe: kopieer die lêer, voeg jou
-Telegram-token as "Secret" by, en klaar. Dit is gratis vir 'n publieke repo. Vir 'n privaat repo is
+ntfy-naam (`RADAR_NTFY_ONDERWERP`) en/of e-pos (`RADAR_EPOS_GEBRUIKER` + `RADAR_EPOS_WAGWOORD`)
+as "Secrets" by, en klaar. Dit is gratis vir 'n publieke repo. Vir 'n privaat repo is
 elke 2 uur binne die gratis minute.
 *Let wel:* sommige webwerwe blokkeer wolk-bedieners. Die beste is 'n ou skootrekenaar of 'n
 Raspberry Pi by die huis wat permanent aan is.
@@ -181,4 +200,7 @@ Jou data (soeklys, bronne, instellings en databasis) is in die `data/`-gids. Maa
 daarvan as jy na 'n ander rekenaar skuif. Die kontrolepaneel luister net op jou eie rekenaar
 (127.0.0.1). Dit luister net op die plaaslike netwerk (0.0.0.0) as jy **Foon-toegang** aanskakel,
 en dan net met die QR-sleutel of PIN. Die verbinding op jou Wi-Fi is gewone `http`, so gebruik
-dit op jou eie huisnetwerk, nie op openbare Wi-Fi nie (gebruik daar Telegram of Tailscale).
+dit op jou eie huisnetwerk, nie op openbare Wi-Fi nie (gebruik daar Tailscale).
+
+Lettertipes in `radar/web/fonte/`: Cinzel en EB Garamond (SIL Open Font License 1.1),
+Special Elite (Apache 2.0). Sien `radar/web/fonte/LISENSIES.txt`.

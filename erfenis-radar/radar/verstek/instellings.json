@@ -18,8 +18,8 @@
   },
   "epos": {
     "aktief": false,
-    "bediener": "smtp.gmail.com",
-    "poort": 587,
+    "bediener": "smtp.mail.yahoo.com",
+    "poort": 465,
     "gebruiker": "",
     "wagwoord": "",
     "aan": ""
@@ -28,5 +28,11 @@
     "aktief": false,
     "pin": "",
     "sleutel": ""
-  }
+  },
+  "ntfy": {
+    "aktief": false,
+    "bediener": "https://ntfy.sh",
+    "onderwerp": ""
+  },
+  "fotos_per_rondte": 20
 }

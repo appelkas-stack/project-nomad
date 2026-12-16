@@ -2,9 +2,16 @@
 #
 # Gebruik (sien README, afdeling "24/7 in die wolk"):
 #  1. Kopieer hierdie lêer na  .github/workflows/erfenis-radar.yml  in jou GitHub-repo.
-#  2. Voeg twee "Secrets" by (Settings → Secrets and variables → Actions):
-#       RADAR_TELEGRAM_TOKEN   = jou bot-token
-#       RADAR_TELEGRAM_CHAT    = jou chat-ID (sien Instellings op die paneel)
+#  2. Voeg "Secrets" by (Settings → Secrets and variables → Actions). Kies een of meer:
+#       Kennisgewing (ntfy-app):
+#         RADAR_NTFY_ONDERWERP   = die naam wat onder Instellings wys (erfenis-radar-…)
+#       E-pos (verstek: Yahoo):
+#         RADAR_EPOS_GEBRUIKER   = jou e-posadres
+#         RADAR_EPOS_WAGWOORD    = jou app-wagwoord (nie jou gewone wagwoord nie)
+#         RADAR_EPOS_BEDIENER    = net vir Gmail/iCloud: smtp.gmail.com of smtp.mail.me.com
+#         RADAR_EPOS_POORT       = net vir Gmail/iCloud: 587
+#       Telegram (opsioneel):
+#         RADAR_TELEGRAM_TOKEN / RADAR_TELEGRAM_CHAT
 #  3. Opsioneel: plaas jou eie soeklys.json / bronne.json in erfenis-radar/wolk/ — dit word gebruik.
 #
 # Koste: gratis vir 'n publieke repo. 'n Privaat repo kry 2 000 gratis minute per maand —
@@ -54,6 +61,11 @@ jobs:
 
       - name: Skandeer
         env:
+          RADAR_NTFY_ONDERWERP: ${{ secrets.RADAR_NTFY_ONDERWERP }}
+          RADAR_EPOS_GEBRUIKER: ${{ secrets.RADAR_EPOS_GEBRUIKER }}
+          RADAR_EPOS_WAGWOORD: ${{ secrets.RADAR_EPOS_WAGWOORD }}
+          RADAR_EPOS_BEDIENER: ${{ secrets.RADAR_EPOS_BEDIENER }}
+          RADAR_EPOS_POORT: ${{ secrets.RADAR_EPOS_POORT }}
           RADAR_TELEGRAM_TOKEN: ${{ secrets.RADAR_TELEGRAM_TOKEN }}
           RADAR_TELEGRAM_CHAT: ${{ secrets.RADAR_TELEGRAM_CHAT }}
         # Uitset word stil gehou sodat 'n publieke repo nie jou soektogte wys nie.

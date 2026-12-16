@@ -1,0 +1,5 @@
+/* Lettertipes (SIL Open Font License / Apache 2.0) — saam met die program gelewer, werk ook sonder internet. */
+@font-face { font-family: 'Cinzel'; font-style: normal; font-weight: 400 900; font-display: swap; src: url('/fonte/Cinzel.woff2') format('woff2'); }
+@font-face { font-family: 'EB Garamond'; font-style: normal; font-weight: 400 800; font-display: swap; src: url('/fonte/EBGaramond.woff2') format('woff2'); }
+@font-face { font-family: 'EB Garamond'; font-style: italic; font-weight: 400 800; font-display: swap; src: url('/fonte/EBGaramond-italic.woff2') format('woff2'); }
+@font-face { font-family: 'Special Elite'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonte/SpecialElite.woff2') format('woff2'); }
